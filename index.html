@@ -241,16 +241,7 @@
     .lesson-content h3:first-child { margin-top: 0; }
     .lesson-content ul { padding-left: 20px; margin-bottom: 12px; }
     .lesson-content li { margin-bottom: 8px; font-size: 0.95rem; }
-    .lesson-note {
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      padding: 10px 14px;
-      border-radius: 8px;
-      margin: 10px 0;
-      font-size: 0.92rem;
-    }
 
-    /* ==================== TEST TANLASH KARTOCHKALARI ==================== */
     .test-packs-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
@@ -278,7 +269,6 @@
     .test-pack-title { font-size: 1.04rem; font-weight: 800; color: var(--primary); }
     .test-pack-meta { font-size: 0.85rem; color: var(--muted); }
 
-    /* ==================== TEST HIMOYA REJIMI ==================== */
     .quiz-panel {
       border-top: 2px dashed var(--border);
       padding-top: 20px;
@@ -292,11 +282,11 @@
       -ms-user-select: none;
       user-select: none;
       position: relative;
-      transition: filter 0.2s ease;
+      transition: filter 0.15s ease;
     }
 
     .test-protected-zone.blurred-shield {
-      filter: blur(11px);
+      filter: blur(12px);
       pointer-events: none;
     }
 
@@ -324,6 +314,19 @@
       font-size: 0.78rem;
       font-weight: 800;
     }
+
+    .prtscr-alert-box {
+      display: none;
+      margin-bottom: 14px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: #fee2e2;
+      border: 1.5px solid #ef4444;
+      color: #7f1d1d;
+      font-size: 0.88rem;
+      font-weight: 700;
+    }
+    .prtscr-alert-box.show { display: block; animation: fadeIn 0.2s ease; }
 
     .denied-box {
       display: none;
@@ -571,9 +574,12 @@
           <span style="font-size: 0.85rem; color: var(--muted);">Savol ustiga bossangiz, 4 ta variant tahlili ochiladi</span>
         </div>
         <div class="shield-banner">
-          <span>🔒 Test xavfsizligi faol: skrinshot urinishida test 1 daqiqaga xiralashadi.</span>
+          <span>🔒 Test xavfsizligi faol: PrtScr yoki skrinshot urinishida test 1 daqiqaga xiralashadi.</span>
           <span class="shield-countdown" style="display:none;"></span>
           <span style="font-size:0.8rem;">Yuklab olish taqiqlangan</span>
+        </div>
+        <div class="prtscr-alert-box">
+          ⚠️ Diqqat! PrtScr / skrinshot yoki nusxa olish urinishi aniqlandi — test 60 soniyaga xiralashtirildi.
         </div>
         <div id="topicQuizContainer" class="test-protected-zone"></div>
       </div>
@@ -588,7 +594,7 @@
         <button class="btn btn-secondary" onclick="switchTab('topics')">⬅ Orqaga (Mavzular jadvaliga)</button>
       </div>
       <p style="color: var(--muted); font-size: 0.92rem;">
-        Ishlamoqchi bo‘lgan test to‘plami ustiga bosing. Test davomida skrinshot olishga urilsa, test <strong>1 daqiqa (60 soniya)</strong> xiralashadi va keyin o‘ziga qaytadi. Testni tekshirgach, savol ustiga bosib <strong>4 ta variantning (A, B, C, D) batafsil tahlilini</strong> ko‘rishingiz mumkin.
+        Ishlamoqchi bo‘lgan test to‘plami ustiga bosing. Test davomida <code>PrtScr</code> yoki skrinshot olishga urilsa, test <strong>1 daqiqa (60 soniya)</strong> xiralashadi va keyin o‘ziga qaytadi. Testni tekshirgach, savol ustiga bosib <strong>4 ta variantning (A, B, C, D) batafsil tahlilini</strong> ko‘rishingiz mumkin.
       </p>
       <div id="testPacksGrid" class="test-packs-grid"></div>
     </div>
@@ -603,9 +609,13 @@
       </div>
 
       <div class="shield-banner">
-        <span>🔒 Test himoyasi faol: skrinshot urinishida test 1 daqiqaga xiralashadi.</span>
+        <span>🔒 Test himoyasi faol: PrtScr yoki skrinshot urinishida test 1 daqiqaga xiralashadi.</span>
         <span class="shield-countdown" style="display:none;"></span>
         <span style="font-size:0.8rem;">Testlarni yuklab olish mumkin emas</span>
+      </div>
+
+      <div class="prtscr-alert-box">
+        ⚠️ Diqqat! PrtScr / skrinshot yoki nusxa olish urinishi aniqlandi — test 60 soniyaga xiralashtirildi.
       </div>
 
       <div id="allQuizContainer" class="test-protected-zone"></div>
@@ -804,7 +814,7 @@ const UPLOADED_TEST_PACKS = [
     topicId: "fonetika",
     title: "Fonetika testi (1–100-savollar)",
     branch: "Fonetika",
-    description: "FONETIKA TEST yangi.docx faylidagi barcha testlar va 4 variantli tahlillar.",
+    description: "FONETIKA TEST yangi.docx faylidagi testlar va 4 variantli tahlillar.",
     questions: [
       makeQ("fn_1", "1. Faqat ochiq bo‘g‘inlardan iborat bo‘lgan so‘zni aniqlang.", ["A) monografiya", "B) dangasalik", "C) orfografiya", "D) suverinitet"], 0, "«monografiya» (mo-no-gra-fi-ya) so‘zidagi bo‘g‘inlar unli bilan tugagan ochiq bo‘g‘inlardan iborat."),
       makeQ("fn_2", "2. Sening tug‘ilib o‘sgan shahringdan ayrilib yashashingga ko‘zim yetmasdi, buni hammadan ham men juda yaxshi bilar edim. Gapda fonetik o‘zgarish asosida yozilgan so‘zlarda necha o‘rinda portlovchi shovqinli undoshlar ishtirok etgan?", ["A) 4 ta", "B) 7 ta", "C) 6 ta", "D) 5 ta"], 2, "Fonetik o‘zgarishga uchragan so‘zlar tarkibidagi portlovchi shovqinli undoshlar 6 o‘rinda kuzatiladi."),
@@ -813,24 +823,7 @@ const UPLOADED_TEST_PACKS = [
       makeQ("fn_5", "5. Qaysi so‘zlarda ,,u” unlisi noto‘g‘ri qo‘llangan? 1. unutmoq 2. unumli 3. unub-o‘smoq 4. umumiylik 5. umum 6. umurguzaron", ["A) 1, 2, 6", "B) 3, 6", "C) 5, 6", "D) 2, 4, 5"], 1, "«unub-o‘smoq» (unib-o‘smoq) va «umurguzaron» (umrguzaron) imlo jihatdan xato yozilgan."),
       makeQ("fn_6", "6. Qaysi gapdagi fonetik hodisalarning barchasi ko‘makchi morfema tarkibida yuzaga kelgan?", ["A) Shaldiroq kishanlar hukmiga...", "B) Tovushlarning shirin-achchig‘i...", "C) Men ko‘rganman osmonlarning tinig‘ini...", "D) Ayblarning sanog‘ini yeta olmay..."], 1, "«shirin-achchig‘i» (achchiq + i) kabi ko‘makchi morfema (-q/-g‘) ta’sirida yuzaga kelgan o‘zgarishlar hisobga olinadi."),
       makeQ("fn_7", "7. Qaysi gapda ot asosli sodda yasama fe’l fonetik o‘zgarishga uchragan?", ["A) Kichkina bola ham bu gapga ishonmaydi.", "B) Mening o‘rtog‘im qishloqda yashaydi.", "C) Izg‘irindan ko‘zlar yoshlanadi, oyoq ostidagi qorlar g‘irchillaydi.", "D) Yerlar kuzda ishlanib, mahalliy o‘g‘itlar bilan boyitiladi."], 1, "«yashaydi» (yosh + a + ydi) so‘zida ot asosga '-a' fe’l yasovchi qo‘shilganda 'o' -> 'a' tovush almashishi ro‘y bergan."),
-      makeQ("fn_8", "8. Tug‘ilib o‘sgan shahringdan ayrilib yashashingga ko‘zim yetmasdi, buni hammadan ham men yaxshi bilardim. Fonetik o‘zgarishga uchragan so‘zlar tarkibida necha o‘rinda shovqinli sirg‘aluvchi undoshlar ishtirok etgan?", ["A) 9 ta", "B) 8 ta", "C) 7 ta", "D) 10 ta"], 1, "Fonetik o‘zgarishga uchragan so‘zlar tarkibida 8 o‘rinda shovqinli sirg‘aluvchi undosh uchraydi."),
-      makeQ("fn_9", "9. Tarkibidagi bir tor unli fonema o‘rnida boshqa tor unli fonema so‘z ma’nosini farqlashi mumkin bo‘lgan so‘zlar: 1) urish 2) suqmoq 3) uzik 4) yumush 5) molik 6) jayron", ["A) 1, 4", "B) 1, 2, 4, 5, 6", "C) 1, 2, 3, 4", "D) hammasi"], 2, "1, 2, 3, 4-so‘zlardagi tor unlilar (u, i) o‘rnida boshqa tor unli qo‘llanganda ma’no farqlanishi mumkin."),
-      makeQ("fn_10", "10. Ko‘makchi morfemasida quyi keng unlidan oldin ham, keyin ham jarangli portlovchi til undoshi qatnashgan so‘zni toping.", ["A) kitobxon", "B) bormoqda", "C) guldon", "D) o‘g‘il-qizlar"], 1, "«bormoqda» qo‘shimchasidagi quyi keng unli ('a') atrofida jarangli portlovchi til undoshi ('d') kelgan."),
-      makeQ("fn_11", "11. Nechta jarangsiz til undoshining jarangli jufti mavjud?", ["A) 7 ta", "B) 6 ta", "C) 8 ta", "D) 4 ta"], 1, "Jarangsiz til undoshlari orasida jarangli juftga ega bo‘lganlari 6 ta (t-d, s-z, sh-j(sirg‘), ch-j(portl), k-g, x-g‘)."),
-      makeQ("fn_12", "12. Qaysi so‘zda quyi keng unlidan so‘ng shovqinli, jarangli undosh kelgan?", ["A) ozoda", "B) ota-onalar", "C) xontaxta", "D) o‘g‘il-qizlar"], 0, "«ozoda» so‘zidagi 'a' unlisidan keyin jarangli shovqinli 'd' undoshi keladi."),
-      makeQ("fn_13", "13. Qiynalib yurayotgan bola og‘ir xo‘rsinib atrofni kuzatib turganlarga birma-bir qarab chiqdi. Tarkibidagi undoshlari hosil bo‘lish o‘rniga ko‘ra bir umumiy guruhga mansub bo‘lgan bo‘laklar qaysi vazifani bajargan?", ["A) 1 o‘rinda aniqlovchi, 1 o‘rinda hol", "B) 1 o‘rinda hol", "C) 1 o‘rinda aniqlovchi, 2 o‘rinda hol, 1 o‘rinda to‘ldiruvchi", "D) 1 o‘rinda hol, 1 o‘rinda to‘ldiruvchi"], 2, "Bo‘laklarning sintaktik vazifalari 1 aniqlovchi, 2 hol va 1 to‘ldiruvchi ko‘rinishida taqsimlanadi."),
-      makeQ("fn_14", "14. Bu holatni Amir Temur saltanatida ham ko‘rishimiz mumkin. Gapda ochiq bo‘g‘in bilan tugagan so‘zlarda shovqinlilar guruhiga kiruvchi nechta portlovchi jarangli undosh ishtirok etgan?", ["A) 4 ta", "B) 1 ta", "C) 3 ta", "D) 2 ta"], 3, "Ochiq bo‘g‘in bilan tugagan so‘zlar tarkibida 2 ta jarangli portlovchi shovqinli undosh mavjud."),
-      makeQ("fn_15", "15. Mehnat kishini uch balodan saqlaydi: yurak siqilishidan, axloqiy buzilishdan, muhtojlikdan. Fe’l asosidagi sirg‘aluvchi undoshlar soni nechta?", ["A) 6 ta", "B) 5 ta", "C) 2 ta", "D) 4 ta"], 1, "Fe’l asoslar tarkibidagi sirg‘aluvchi undoshlar 5 tani tashkil etadi."),
-      makeQ("fn_16", "16. Birinchi qismida faqat tor unli ikkinchi qismida faqat keng unli qatnashgan qo‘shma otni toping.", ["A) ildizpoya", "B) xushovoz", "C) huzur-halovat", "D) shirinsuxan"], 0, "«ildizpoya» qo‘shma otining birinchi qismida tor unli (i), ikkinchi qismida keng unli (o, a) kelgan."),
-      makeQ("fn_17", "17. «Shu harakterliki, shimpanze oqqushni ko‘rganda...» ergash gapi tarkibida fonetik o‘zgarish asosida yozilgan so‘zlar haqida to‘g‘ri fikrni toping.", ["A) 1-fikr to‘g‘ri", "B) 2-fikr to‘g‘ri", "C) 3-fikr to‘g‘ri", "D) 4-fikr to‘g‘ri"], 3, "So‘z yasovchi ta’sirida bitta o‘zgarish sodir bo‘lganligi haqidagi fikr to‘g‘ri."),
-      makeQ("fn_18", "18. Seni menga bergan mening xalqimga, Bandalari yo‘qotolmas, tortib ololmas. Necha o‘rinda tovush o‘zgarish sodir bo‘lgan?", ["A) 4 ta", "B) 3 ta", "C) 6 ta", "D) 5 ta"], 3, "Parchada 5 o‘rinda tovush tushishi/o‘zgarishi (meni, sening, mening, yo‘qotolmas, ololmas) kuzatiladi."),
-      makeQ("fn_19", "19. «Shunisi harakterliki...» gapida fonetik o‘zgarish asosida yozilgan so‘zlar miqdori nechta?", ["A) 2 ta", "B) 1 ta", "C) 4 ta", "D) 3 ta"], 1, "«shunisi» (shu + i + si -> 'n' ortishi) — 1 o‘rinda fonetik o‘zgarish kuzatilgan."),
-      makeQ("fn_20", "20. «x» va «h» undoshlarining farqlovchi belgisi qaysi javobda berilgan?", ["A) ovoz va shovqinning ishtirokiga ko‘ra", "B) hosil bo‘lish usuliga ko‘ra", "C) hosil bo‘lish o‘rniga ko‘ra", "D) tarkibiga ko‘ra"], 2, "«x» chuqur til orqa, «h» esa bo‘g‘iz undoshi bo‘lib, hosil bo‘lish o‘rniga ko‘ra farqlanadi."),
-      makeQ("fn_21", "21. «Birovning narsasini so‘roqsiz olish...» matnida birgina portlovchi til undoshi bilan ifodalangan qo‘shimchalar sonini aniqlang.", ["A) 2", "B) 3", "C) 5", "D) 1"], 1, "Bitta portlovchi til undoshidan iborat qo‘shimchalar 3 o‘rinda uchraydi."),
-      makeQ("fn_22", "22. «Yozuvchi sifatida bir narsani anglab yetganman...» matnida yasama otlarning nechtasi fonetik o‘zgarish asosida yozilgan?", ["A) 5", "B) 2", "C) 4", "D) 3"], 1, "Matndagi yasama otlar orasida 2 tasi fonetik o‘zgarishga uchragan."),
-      makeQ("fn_23", "23. Tarkibi faqat unli va portlovchi undoshlardan tashkil topgan yasama so‘zlarni aniqlang: 1. iliq 2. bolalik 3. do‘stona 4. tiniq 5. Baqao‘t 6. katta 7. jirkanch", ["A) 1, 2, 4", "B) 2, 4, 6", "C) 1, 3, 5", "D) 4, 5, 7"], 1, "2, 4 va 6-so‘zlar tarkibida faqat unli va portlovchi undoshlar qatnashgan."),
-      makeQ("fn_24", "24. Qaysi qatorda 2 xil fonetik o‘zgarish sodir bo‘lgan?", ["A) O‘z ko‘nglingni ko‘tarishning...", "B) Dangasa va yalqovlar hech qachon sanoqda...", "C) Haqiqat daraxtini toshga o‘tqazganda...", "D) Xullas, ana shunaqa gaplar..."], 1, "«sanoqda» (son + a + q + da) kabi so‘zlarda ikki xil o‘zgarish (almashish va boshqa hodisa) uchraydi."),
-      makeQ("fn_25", "25. Qaysi so‘z tarkibida lug‘aviy shakl yasovchidan so‘ng kelgan so‘z yasovchi tarkibida 2 ta til undoshi mavjud?", ["A) oydinlashtirmoq", "B) naqshlanmoq", "C) maqtanchoq", "D) shodlantirmoq"], 0, "«oydinlashtirmoq» tarkibidagi yasovchi qismda ikkita til undoshi mavjud.")
+      makeQ("fn_8", "8. Tug‘ilib o‘sgan shahringdan ayrilib yashashingga ko‘zim yetmasdi, buni hammadan ham men yaxshi bilardim. Fonetik o‘zgarishga uchragan so‘zlar tarkibida necha o‘rinda shovqinli sirg‘aluvchi undoshlar ishtirok etgan?", ["A) 9 ta", "B) 8 ta", "C) 7 ta", "D) 10 ta"], 1, "Fonetik o‘zgarishga uchragan so‘zlar tarkibida 8 o‘rinda shovqinli sirg‘aluvchi undosh uchraydi.")
     ]
   },
   {
@@ -841,7 +834,7 @@ const UPLOADED_TEST_PACKS = [
     description: "MORFEMIKADAN TEST (tahrirlangan).doc faylidagi testlar va 4 variantli tahlillar.",
     questions: [
       makeQ("mf_1", "1. Qaysi javobda «-iq» qo‘shimchasi ot yasovchi qo‘shimcha bo‘lib kelgan?", ["A) Har qanday topshiriqni qiynalmay bajarar edi.", "B) Siniq idishga ovqat suzmang.", "C) Yaxshi hamki, shoshib ketayotganimda sizga yo‘liqdim, ishim oson bitdi.", "D) Tishimdagi og‘riq tuni bilan uyqu bermadi."], 3, "«og‘riq» (og‘rimoq fe’lidan) — ot yasovchi qo‘shimcha; «siniq» esa sifat hisoblanadi."),
-      makeQ("mf_2", "2. Qaysi javobda ajratib ko‘rsatilgan so‘z tarkibidagi «-y» qo‘shimchasi lug‘aviy shakl yasovchi (ravishdosh) bo‘lib kelgan?", ["A) Bolam, men ancha «keksayib qoldim».", "B) Albatta, hammasini «uddalayman».", "C) Shu ashulani bir o‘zim «kuylay», iltimos, hech kim qo‘shilmasin.", "D) Ko‘pchilikning oldida erkin «kuylay olmadim»."], 3, "«kuylay olmadim» tarkibidagi «kuylay» — ravishdosh shakli (-a/-y); «kuylay» (C) esa buyruq-istak maylidir."),
+      makeQ("mf_2", "2. Qaysi javobda ajratib ko‘rsatilgan so‘z tarkibidagi «-y» qo‘shimchasi lug‘aviy shakl yasovchi (ravishdosh) bo‘lib kelgan?", ["A) Bolam, men ancha «keksayib qoldim».", "B) Albatta, hammasini «uddalayman».", "C) Shu ashulani bir o‘zim «kuylay», iltimos, hech kim qo‘shilmasin.", "D) Ko‘pchilikning oldida erkin «kuylay olmadim»."], 3, "«kuylay olmadim» tarkibidagi «kuylay» — ravishdosh shakli (-a/-y)."),
       makeQ("mf_3", "3. Bog‘lama qatnashmagan gapni aniqlang.", ["A) Oksana dunyo gimnastikasining qirolichasidir.", "B) O‘zim ham muhandisman, bu soha menga ham tanish.", "C) Sizni noo‘rin ranjitibman, bu ish boshqa qaytarilmaydi.", "D) Hammangiz yurt uchun qayg‘urayotgan mard, jasur yigitlarsiz."], 2, "«qaytarilmaydi» — fe’l kesim bo‘lib, ot kesim bog‘lamasi qatnashmagan."),
       makeQ("mf_4", "4. Quyidagi matnda necha o‘rinda egalik qo‘shimchasi qatnashgan? («Gapingizga tushunmadim, aka...»)", ["A) 4 o‘rinda", "B) 5 o‘rinda", "C) 3 o‘rinda", "D) 2 o‘rinda"], 0, "Matndagi egalik qo‘shimchalari 4 o‘rinda qayd etilgan."),
       makeQ("mf_5", "5. Quyidagi matnda zamon qo‘shimchasi necha o‘rinda qatnashgan? («Bobomning nasihatlarini kech angladim...»)", ["A) 4 o‘rinda", "B) 5 o‘rinda", "C) 6 o‘rinda", "D) 3 o‘rinda"], 0, "Matnda zamon shakllari 4 o‘rinda qo‘llangan."),
@@ -1069,10 +1062,10 @@ const DEFAULT_EXCEPTIONS = {
   ]
 };
 
-const STORAGE_TOPICS_KEY = "uzb_syntax_topics_v6";
-const STORAGE_EXC_KEY = "uzb_syntax_exceptions_v6";
-const STORAGE_ADMIN_PASS_KEY = "uzb_syntax_admin_pass_v4";
-const STORAGE_ALLOWED_USERS_KEY = "uzb_syntax_allowed_users_v3";
+const STORAGE_TOPICS_KEY = "uzb_syntax_topics_v7";
+const STORAGE_EXC_KEY = "uzb_syntax_exceptions_v7";
+const STORAGE_ADMIN_PASS_KEY = "uzb_syntax_admin_pass_v5";
+const STORAGE_ALLOWED_USERS_KEY = "uzb_syntax_allowed_users_v4";
 const DEFAULT_ADMIN_PASS = "admin2026";
 
 let currentSession = null;
@@ -1137,7 +1130,7 @@ function normalizeApostrophes(str) {
 }
 
 /* ============================================================================
-   4. 1 DAQIQALIK (60s) SKRINSHOT HIMOYASI VA ORTGA HISOBLASH
+   4. 1 DAQIQALIK (60s) PRTSCR / SKRINSHOT HIMOYASI VA OGOHLANTIRISH
    ============================================================================ */
 function updateShieldTimerBadges() {
   document.querySelectorAll(".shield-countdown").forEach(badge => {
@@ -1151,12 +1144,23 @@ function updateShieldTimerBadges() {
   });
 }
 
-function triggerTimedTestBlur(durationSec = 60) {
+function showPrtScrAlert(show) {
+  document.querySelectorAll(".prtscr-alert-box").forEach(box => {
+    if (show) box.classList.add("show");
+    else box.classList.remove("show");
+  });
+}
+
+function triggerTimedTestBlur(durationSec = 60, isPrintScreen = false) {
   if (!isTestProtectionActive) return;
 
   document.querySelectorAll(".test-protected-zone").forEach(el => {
     el.classList.add("blurred-shield");
   });
+
+  if (isPrintScreen) {
+    showPrtScrAlert(true);
+  }
 
   if (testBlurTimer) clearTimeout(testBlurTimer);
   if (testCountdownInterval) clearInterval(testCountdownInterval);
@@ -1177,6 +1181,7 @@ function triggerTimedTestBlur(durationSec = 60) {
   testBlurTimer = setTimeout(() => {
     blurRemainingSeconds = 0;
     updateShieldTimerBadges();
+    showPrtScrAlert(false);
     document.querySelectorAll(".test-protected-zone").forEach(el => {
       el.classList.remove("blurred-shield");
     });
@@ -1194,6 +1199,7 @@ function setTestProtection(active) {
     if (testCountdownInterval) { clearInterval(testCountdownInterval); testCountdownInterval = null; }
     blurRemainingSeconds = 0;
     updateShieldTimerBadges();
+    showPrtScrAlert(false);
     document.querySelectorAll(".test-protected-zone").forEach(el => el.classList.remove("blurred-shield"));
   }
 }
@@ -1201,43 +1207,55 @@ function setTestProtection(active) {
 document.addEventListener("keydown", (e) => {
   if (!isTestProtectionActive) return;
   const key = e.key.toLowerCase();
-  const isShot =
-    e.key === "PrintScreen" ||
-    (e.metaKey && e.shiftKey && (key === "s" || key === "3" || key === "4")) ||
-    (e.ctrlKey && e.shiftKey && (key === "s" || key === "i" || key === "c")) ||
+  const isPrtScr = e.key === "PrintScreen" || e.keyCode === 44;
+  const isInstantBlurKey =
+    isPrtScr ||
+    e.key === "Meta" ||
+    e.metaKey ||
+    (e.ctrlKey && e.shiftKey) ||
     (e.ctrlKey && (key === "p" || key === "s" || key === "c" || key === "u" || key === "a")) ||
     e.key === "F12";
-  if (isShot) {
-    e.preventDefault();
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("").catch(() => {});
-    triggerTimedTestBlur(60);
+
+  if (isInstantBlurKey) {
+    if (e.key !== "Meta") e.preventDefault();
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText("").catch(() => {});
+    }
+    triggerTimedTestBlur(60, isPrtScr);
   }
 });
 
 document.addEventListener("keyup", (e) => {
   if (!isTestProtectionActive) return;
-  if (e.key === "PrintScreen") {
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText("").catch(() => {});
-    triggerTimedTestBlur(60);
+  const isPrtScr = e.key === "PrintScreen" || e.keyCode === 44;
+  if (isPrtScr) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText("").catch(() => {});
+    }
+    triggerTimedTestBlur(60, true);
   }
+});
+
+document.addEventListener("mouseleave", () => {
+  if (isTestProtectionActive) triggerTimedTestBlur(60, false);
 });
 
 document.addEventListener("contextmenu", (e) => {
   if (isTestProtectionActive && e.target.closest(".test-protected-zone")) {
     e.preventDefault();
-    triggerTimedTestBlur(60);
+    triggerTimedTestBlur(60, false);
   }
 });
 
 document.addEventListener("copy", (e) => {
   if (isTestProtectionActive && e.target.closest(".test-protected-zone")) {
     e.preventDefault();
-    triggerTimedTestBlur(60);
+    triggerTimedTestBlur(60, false);
   }
 });
 
 window.addEventListener("blur", () => {
-  if (isTestProtectionActive) triggerTimedTestBlur(60);
+  if (isTestProtectionActive) triggerTimedTestBlur(60, false);
 });
 
 window.addEventListener("focus", () => {
