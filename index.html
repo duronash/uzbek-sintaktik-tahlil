@@ -29,7 +29,7 @@
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
       background: var(--bg);
       color: var(--text);
-      line-height: 1.6;
+      line-height: 1.65;
     }
 
     header {
@@ -134,7 +134,7 @@
     .st-hol { border-color: #7c3aed; background: #f5f3ff; }
     .st-yordamchi { border-color: #64748b; background: #f1f5f9; }
 
-    textarea, input[type="text"], select {
+    textarea, input[type="text"], input[type="password"], select {
       width: 100%;
       padding: 11px 13px;
       border: 1.5px solid var(--border);
@@ -204,6 +204,9 @@
       font-size: 0.86rem;
       border: 1px solid var(--border);
       background: #fff;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     table.data-table { width: 100%; border-collapse: collapse; margin-top: 16px; font-size: 0.9rem; }
@@ -224,15 +227,86 @@
     .lesson-content {
       background: #f8fafc;
       border-left: 4px solid var(--secondary);
-      padding: 18px 22px;
+      padding: 20px 24px;
       border-radius: 8px;
       margin-bottom: 20px;
     }
-    .lesson-content h3 { color: var(--primary); margin: 14px 0 8px; font-size: 1.08rem; }
-    .lesson-content ul { padding-left: 20px; margin-bottom: 10px; }
-    .lesson-content li { margin-bottom: 6px; font-size: 0.95rem; }
+    .lesson-content h3 {
+      color: var(--primary);
+      margin: 16px 0 8px;
+      font-size: 1.08rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 4px;
+    }
+    .lesson-content h3:first-child { margin-top: 0; }
+    .lesson-content ul { padding-left: 20px; margin-bottom: 12px; }
+    .lesson-content li { margin-bottom: 8px; font-size: 0.95rem; }
+    .lesson-note {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 10px 14px;
+      border-radius: 8px;
+      margin: 10px 0;
+      font-size: 0.92rem;
+    }
 
-    .quiz-panel { border-top: 2px dashed var(--border); padding-top: 20px; margin-top: 16px; }
+    .quiz-panel {
+      border-top: 2px dashed var(--border);
+      padding-top: 20px;
+      margin-top: 16px;
+      position: relative;
+    }
+
+    .test-protected-zone {
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+      position: relative;
+      transition: filter 0.2s ease;
+    }
+
+    .test-protected-zone.blurred-shield {
+      filter: blur(11px);
+      pointer-events: none;
+    }
+
+    .shield-banner {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      color: #991b1b;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .denied-box {
+      display: none;
+      margin-top: 14px;
+      padding: 15px 18px;
+      border-radius: 10px;
+      background: #fef2f2;
+      border: 1.5px solid #fca5a5;
+      color: #7f1d1d;
+    }
+    .denied-box.show { display: block; animation: fadeIn 0.2s ease; }
+    .denied-contact {
+      margin-top: 10px;
+      padding: 10px 14px;
+      background: #fff;
+      border-radius: 8px;
+      border: 1px solid #fecaca;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
     .question-card {
       background: #fff;
       border: 1.5px solid var(--border);
@@ -307,6 +381,22 @@
     @media (max-width: 880px) { .admin-grid { grid-template-columns: 1fr; } }
     .form-group { margin-bottom: 12px; }
     .form-group label { display: block; font-size: 0.86rem; font-weight: 700; margin-bottom: 5px; color: var(--text); }
+
+    .mini-del-btn {
+      background: #fee2e2;
+      color: #991b1b;
+      border: none;
+      border-radius: 6px;
+      padding: 2px 7px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mini-del-btn:hover { background: #fca5a5; }
+
+    @media print {
+      body.test-mode-active { display: none !important; }
+    }
   </style>
 </head>
 <body>
@@ -370,10 +460,10 @@
     <div id="topics-table-container" class="card">
       <div class="card-title">
         <span>O‘zbek tili nazariy mavzular jadvali (Qo‘shma gaplargacha)</span>
-        <span class="topic-badge">11 ta asosiy mavzu</span>
+        <span class="topic-badge">11 ta kengaytirilgan mavzu</span>
       </div>
       <p style="color: var(--muted); font-size: 0.92rem; margin-bottom: 14px;">
-        Mavzu qoidalarini o‘qish va mavzu tugagandan keyin pastda testni ishlash uchun <strong>«Mavzuni ochish va Test»</strong> tugmasini bosing.
+        Har bir mavzuning to‘liq nazariy qoidalarini o‘qish va mavzu tugagandan keyin pastdagi testni ishlash uchun <strong>«Mavzuni ochish va Test»</strong> tugmasini bosing.
       </p>
       <div style="overflow-x: auto;">
         <table class="data-table">
@@ -411,7 +501,11 @@
           <span>Mavzu oxiri test sinovi</span>
           <span style="font-size: 0.85rem; color: var(--muted);">Xato savol ustiga bossangiz, tushuntirish ochiladi</span>
         </div>
-        <div id="topicQuizContainer"></div>
+        <div class="shield-banner">
+          <span>🔒 Test xavfsizligi faol: test bo‘limida skrinshot olish, nusxalash va chop etish cheklangan.</span>
+          <span style="font-size:0.8rem;">Admin ruxsatisiz yuklab olish taqiqlangan</span>
+        </div>
+        <div id="topicQuizContainer" class="test-protected-zone"></div>
       </div>
     </div>
   </section>
@@ -423,17 +517,44 @@
         <span>Barcha mavzular bo‘yicha testlar</span>
         <button class="btn btn-secondary" onclick="switchTab('topics')">⬅ Mavzular jadvaliga qaytish</button>
       </div>
-      <div id="allQuizContainer"></div>
+      <div class="shield-banner">
+        <span>🔒 Test bo‘limi himoyasi faol: skrinshot olish, sahifani tark etish va matndan nusxa ko‘chirish cheklangan.</span>
+        <span style="font-size:0.8rem;">Testlarni eksport qilish faqat Admin ruxsati bilan</span>
+      </div>
+      <div id="allQuizContainer" class="test-protected-zone"></div>
     </div>
   </section>
 
   <!-- ==================== 4-BO'LIM: ADMIN PANEL ==================== -->
   <section id="view-admin" class="section-view">
-    <div class="card">
+    <div id="adminLockBox" class="card" style="max-width: 560px; margin: 30px auto;">
       <div class="card-title">
-        <span>🔐 Admin panel — Testlar va Sintaktik istisnolar boshqaruvi</span>
+        <span>🔐 Admin panelga kirish</span>
+      </div>
+      <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 14px;">
+        Admin panelga kirish faqat <strong>Admin</strong> va <strong>Admin ruxsat bergan shaxslar</strong> uchun ochiq. Kirish kodini yoki parolni kiriting.
+      </p>
+      <div class="form-group">
+        <label>Kirish kodi / Admin paroli</label>
+        <input type="password" id="adminLoginPass" placeholder="Kod yoki parolni kiriting..." onkeydown="if(event.key==='Enter') unlockAdminPanel()" />
+      </div>
+      <button class="btn btn-primary" onclick="unlockAdminPanel()">🔓 Kirish</button>
+
+      <div id="adminDeniedBox" class="denied-box">
+        <strong>❌ Sizga kirishga ruxsat berilmadi, admin bilan bog‘laning.</strong>
+        <div class="denied-contact">
+          <div><strong>Telefon raqam:</strong> 936679467</div>
+          <div><strong>Telegram username:</strong> @Otaboyeva_2227</div>
+        </div>
+      </div>
+    </div>
+
+    <div id="adminContentBox" class="card" style="display: none;">
+      <div class="card-title">
+        <span>🔐 Admin panel — <span id="activeSessionRoleBadge" class="topic-badge"></span></span>
         <div class="btn-row">
-          <button class="btn btn-secondary" onclick="exportAdminData()">📥 JSON nusxasini ko‘rish</button>
+          <button class="btn btn-accent" onclick="downloadProtectedTests()">📥 Testlarni yuklab olish (Admin ruxsati bilan)</button>
+          <button class="btn btn-secondary" onclick="lockAdminPanel()">🔒 Chiqish</button>
           <button class="btn btn-danger" onclick="resetAdminStorage()">🗑 Standart holatga qaytarish</button>
         </div>
       </div>
@@ -483,10 +604,40 @@
         </div>
 
         <div class="level-box">
-          <h4>🛠 Tahlilchi uchun sintaktik istisno qo‘shish</h4>
-          <p style="font-size:0.86rem; color:var(--muted); margin-bottom:12px;">
-            Bo‘linmasligi kerak bo‘lgan qo‘shma so‘z, juft/takroriy so‘z yoki gap bo‘lagi vazifasini kiriting.
-          </p>
+          <h4>👥 Ruxsat berilgan shaxslar va Istisnolar</h4>
+
+          <div id="superAdminAccessSection" style="background:#fff; border:1px solid var(--border); padding:12px; border-radius:8px; margin-bottom:16px;">
+            <h4 style="margin-bottom:6px;">👤 Yangi shaxsga kirish ruxsati berish</h4>
+            <p style="font-size:0.8rem; color:var(--muted); margin-bottom:10px;">
+              Ruxsat bermoqchi bo‘lgan shaxsning ismi va uning shaxsiy kirish kodini kiriting.
+            </p>
+            <div class="form-group">
+              <label>Shaxs ismi / izohi</label>
+              <input type="text" id="admAllowedName" placeholder="Masalan: Dilnoza (hamkasb)" />
+            </div>
+            <div class="form-group">
+              <label>Unga beriladigan shaxsiy kirish kodi</label>
+              <input type="text" id="admAllowedCode" placeholder="Masalan: dilnoza_2026" />
+            </div>
+            <button class="btn btn-accent" onclick="grantUserAccess()">✅ Ruxsat berish</button>
+            <div id="admAccessMsg" style="margin-top:6px; font-size:0.84rem; font-weight:700;"></div>
+
+            <div style="margin-top:12px;">
+              <strong style="font-size:0.84rem;">Ruxsat berilgan shaxslar ro‘yxati:</strong>
+              <div id="admAllowedUsersList" class="chip-list" style="margin-top:6px;"></div>
+            </div>
+
+            <div style="margin-top:14px; padding-top:10px; border-top:1px dashed var(--border);">
+              <strong style="font-size:0.84rem;">🔑 Bosh Admin parolini o‘zgartirish:</strong>
+              <div class="btn-row" style="margin-top:6px;">
+                <input type="password" id="admNewPass" placeholder="Yangi bosh admin paroli..." style="max-width: 220px;" />
+                <button class="btn btn-secondary" onclick="changeAdminPassword()">Yangilash</button>
+              </div>
+              <div id="admPassMsg" style="margin-top:4px; font-size:0.82rem; font-weight:700;"></div>
+            </div>
+          </div>
+
+          <h4>🛠 Sintaktik istisno qo‘shish</h4>
           <div class="form-group">
             <label>So‘z yoki birikma</label>
             <input type="text" id="admExcWord" placeholder="Masalan: nazorat qilinadi" />
@@ -508,7 +659,7 @@
           <button class="btn btn-primary" onclick="addSyntaxException()">➕ Istisnoni qo‘shish</button>
           <div id="admExcMsg" style="margin-top:8px; font-size:0.88rem; font-weight:700;"></div>
 
-          <div style="margin-top:18px;">
+          <div style="margin-top:14px;">
             <h4 style="margin-bottom:8px;">Joriy faol istisnolar:</h4>
             <div id="admExcList" class="chip-list"></div>
           </div>
@@ -525,19 +676,49 @@
 
 <script>
 /* ============================================================================
-   1. MA'LUMOTLAR BAZASI VA ISTISNOLAR (SYNTAX_EXCEPTIONS)
+   1. BARCHA 11 TA MAVZUNING KENGAYTIRILGAN NAZARIY QOIDALARI VA TESTLAR
    ============================================================================ */
 const DEFAULT_TOPICS_DATA = [
   {
     id: "fonetika",
     branch: "Fonetika",
     title: "1. Tovushlar tizimi: Unli va Undoshlar tasnifi",
-    summary: "29 harf va 30 tovush, J tovushi, hosil bo‘lish o‘rni, usuli, ovoz va shovqin ishtiroki, unlilar tasnifi.",
+    summary: "29 harf va 30 tovush, sirg‘aluvchi va portlovchi J, unlilarning 3 jihatdan tasnifi, undoshlarning hosil bo‘lish o‘rni, usuli, ovoz va shovqin ishtiroki.",
     theoryHtml: `
-      <h3>Asosiy nazariy qoidalar:</h3>
+      <h3>1. Harf va tovush munosabati</h3>
       <ul>
-        <li>O‘zbek tilida <strong>29 ta harf</strong> va <strong>30 ta tovush</strong> mavjud. Farq bitta <strong>«J»</strong> harfining ikki xil tovushni ifodalashi hisobiga yuzaga keladi: <em>jurnal, jirafa</em> so‘zlarida <strong>sirg‘aluvchi J</strong>; <em>jo‘ja, jumhuriyat</em> so‘zlarida <strong>portlovchi J</strong>.</li>
-        <li><strong>6 ta unli</strong> (A, E, I, O, O‘, U) talaffuzida shovqin ishtirok etmaydi, bo‘g‘in va urg‘u oladi. <strong>24 ta undosh</strong> tovushning barchasida (hatto <em>M, N, L, R, NG</em> sonorlarda ham) shovqin ishtirok etadi.</li>
+        <li>O‘zbek adabiy tilida <strong>29 ta harf</strong> va <strong>30 ta tovush</strong> (6 ta unli, 24 ta undosh) mavjud.</li>
+        <li>Harf va tovush sonidagi farq bitta <strong>«J»</strong> harfining ikki xil tovushni ifodalashi hisobiga yuzaga keladi:
+          <br>— <em>jurnal, jirafa, ajdar, gijda, vijdon</em> so‘zlarida <strong>sirg‘aluvchi J</strong>;
+          <br>— <em>jo‘ja, jumhuriyat, jahon, jang, to‘j</em> so‘zlarida <strong>portlovchi (qorishiq) J</strong>.
+        </li>
+        <li><strong>Tutuv belgisi (’)</strong> tovush bildirmaydi, lekin undoshdan keyin kelsa bo‘g‘inlarni ajratadi (<em>san’at, qal’a</em>), unlidan keyin kelsa unlini cho‘zib talaffuz qilishga xizmat qiladi (<em>ma’no, e’lon, she’r</em>).</li>
+      </ul>
+
+      <h3>2. Unli tovushlar tasnifi (6 ta: A, E, I, O, O‘, U)</h3>
+      <ul>
+        <li>Unlilar talaffuzida o‘pkadan chiqayotgan havo oqimi og‘iz bo‘shlig‘ida hech qanday to‘siqqa uchramaydi, shovqin ishtirok etmaydi; unlilar bo‘g‘in hosil qiladi va urg‘u oladi.</li>
+        <li><strong>Tilning gorizontal harakatiga ko‘ra:</strong> til oldi (<em>i, e, a</em>) va til orqa (<em>u, o‘, o</em>).</li>
+        <li><strong>Tilning vertikal harakatiga (og‘izning ochilish darajasiga) ko‘ra:</strong> tor unlilar (<em>i, u</em>), o‘rta keng unlilar (<em>e, o‘</em>), keng unlilar (<em>a, o</em>).</li>
+        <li><strong>Lablarning ishtirokiga ko‘ra:</strong> lablangan (<em>u, o‘, o</em>) va lablanmagan (<em>i, e, a</em>).</li>
+      </ul>
+
+      <h3>3. Undosh tovushlarning 3 jihatdan tasnifi (24 ta)</h3>
+      <ul>
+        <li><strong>Hosil bo‘lish o‘rniga ko‘ra:</strong>
+          <br>1) <em>Lab undoshlari (5 ta):</em> lab-lab (<strong>B, P, M</strong>) va lab-tish (<strong>V, F</strong>);
+          <br>2) <em>Til undoshlari (18 ta):</em> til oldi (<strong>T, D, S, Z, Sh, J (sirg‘.), J (portl.), Ch, N, L, R</strong> — 12 ta), til o‘rta (<strong>Y</strong> — 1 ta), til orqa (<strong>K, G, NG</strong> — 3 ta), chuqur til orqa (<strong>Q, G‘, X</strong> — 3 ta);
+          <br>3) <em>Bo‘g‘iz undoshi (1 ta):</em> <strong>H</strong>.
+        </li>
+        <li><strong>Hosil bo‘lish usuliga ko‘ra:</strong>
+          <br>1) <em>Portlovchilar:</em> B, P, M, T, D, Ch, J (portlovchi), N, K, G, NG, Q;
+          <br>2) <em>Sirg‘aluvchilar:</em> V, F, S, Z, Sh, J (sirg‘aluvchi), Y, G‘, X, H;
+          <br>3) <em>Yon tovush:</em> L; <em>Titroq tovush:</em> R (keng ma’noda sirg‘aluvchilar guruhiga ham kiradi).
+        </li>
+        <li><strong>Ovoz va shovqin ishtirokiga ko‘ra:</strong>
+          <br>1) <em>Jarangli (14 ta) va Jarangsiz (10 ta):</em> 8 ta juftlik mavjud (B-P, V-F, D-T, Z-S, J(sirg‘)-Sh, J(portl)-Ch, G-K, G‘-X). Jarangsiz jufti yo‘q jaranglilar: <strong>M, N, L, R, NG, Y</strong>. Jarangli jufti yo‘q jarangsizlar: <strong>Q, H</strong>.
+          <br>2) <em>Shovqinli (19 ta) va Sonor (ovozdor — 5 ta: M, N, L, R, NG):</em> barcha 24 ta undoshda shovqin bor, sonorlarda ovoz ustun.
+        </li>
       </ul>
     `,
     questions: [
@@ -546,7 +727,14 @@ const DEFAULT_TOPICS_DATA = [
         q: "Quyida berilgan hukmlarning nechtasi to‘g‘ri?\n1. Jarangli jufti mavjud bo‘lmagan jarangsiz undoshlar hosil bo‘lish o‘rniga ko‘ra bir guruhga mansub undoshlar hisoblanadi.\n2. Ovozdor undoshlarda shovqin ishtirok etmaydi.\n3. Jarangsiz jufti yo‘q jarangli undoshlar faqat sonor undoshlar guruhiga mansub.\n4. Jarangli va jarangsiz juftlik hosil qiluvchi undoshlar shovqinli undoshlar guruhiga mansub.",
         options: ["A) Ikkita hukm to‘g‘ri", "B) Uchta hukm to‘g‘ri", "C) Bitta hukm to‘g‘ri", "D) To‘rtta hukm to‘g‘ri"],
         correct: 2,
-        explanation: "To‘g‘ri javob C (faqat 4-hukm to‘g‘ri). 1-hukm xato: Q va H turli o‘rinda hosil bo‘ladi. 2-hukm xato: barcha 24 ta undoshda shovqin bor. 3-hukm xato: 'Y' shovqinli undoshdir. 4-hukm to‘g‘ri."
+        explanation: "To‘g‘ri javob C (faqat 4-hukm to‘g‘ri). 1-hukm xato: Q (chuqur til orqa) va H (bo‘g‘iz) turli o‘rinda hosil bo‘ladi. 2-hukm xato: barcha 24 ta undoshda shovqin bor. 3-hukm xato: 'Y' shovqinli undoshdir. 4-hukm to‘g‘ri."
+      },
+      {
+        id: "f2",
+        q: "Berilgan so‘zlardan nechtasining tarkibidagi barcha undoshlar hosil bo‘lish usuli va hosil bo‘lish o‘rniga ko‘ra bir umumiy guruhga mansub undoshlar sanaladi?\n1) mangu  2) jurnal  3) sahifa  4) guliston  5) zarba  6) vafo  7) ulug‘",
+        options: ["A) Uchtasi", "B) Ikkitasi", "C) Beshtasi", "D) To‘rttasi"],
+        correct: 1,
+        explanation: "To‘g‘ri javob B (ikkitasi: 'vafo' va 'ulug‘'). 'Vafo'da V va F — sirg‘aluvchi va lab undoshlari; 'ulug‘'da L va G‘ — sirg‘aluvchi va til undoshlari."
       }
     ]
   },
@@ -554,20 +742,37 @@ const DEFAULT_TOPICS_DATA = [
     id: "fonetik-hodisalar",
     branch: "Fonetika",
     title: "2. Qo‘sh undosh, Bo‘g‘in va Fonetik hodisalar",
-    summary: "NG tovushi va bo‘g‘in ko‘chirish, tovush tushishi, ortishi va almashishi.",
+    summary: "NG tovushi, qo‘sh va qator undoshlar, bo‘g‘in turlari, tovush tushishi, ortishi va almashishining barcha vositalari.",
     theoryHtml: `
-      <h3>Asosiy nazariy qoidalar:</h3>
+      <h3>1. NG undoshi, Qo‘sh va Qator undoshlar</h3>
       <ul>
-        <li><strong>Fonetik hodisalar 3 xil:</strong> Tovush tushishi (<code>men+ni=meni</code>, <code>ikki+ala=ikkala</code>), Tovush ortishi (<code>shu+i+si=shunisi</code>, <code>bu+ga=bunga</code>), Tovush almashishi (<code>bilak+im=bilagim</code>, <code>qishloq+ga=qishloqqa</code>).</li>
+        <li><strong>NG undoshi:</strong> O‘zbekcha so‘zlarda (<em>ko‘ngil, singil, kenglik, tong</em>) bitta til orqa sonor tovush bo‘lib, bo‘g‘in ko‘chirishda ajratilmaydi (<em>ko‘-ngil, si-ngil</em>). O‘zlashgan so‘zlarda (<em>ingliz, kongress</em>) hamda o‘zak+qo‘shimcha chegarasida (<em>tun+gi, sin+gan, o‘rin+ga</em>) ikkita alohida <strong>N</strong> va <strong>G</strong> tovushi hisoblanadi.</li>
+        <li><strong>Qo‘sh undosh:</strong> bir xil undoshning yonma-yon kelishi (<em>arra, ikki, issiq, achchiq, to‘ppa-to‘g‘ri, oppoq, qishloqqa</em>). O‘zlashgan <em>metall, gramm, kongress</em> kabi so‘zlarga xuddi o‘sha undosh bilan boshlanuvchi qo‘shimcha qo‘shilganda bittasi tushadi (<em>metall + lar = metallar</em>).</li>
+        <li><strong>Qator undosh:</strong> bir bo‘g‘in tarkibida ikki xil undoshning yonma-yon kelishi (<em>dard, do‘st, baxt, kontrakt</em>). Qo‘shimcha qo‘shilganda harflar boshqa bo‘g‘inga o‘tsa ham (<em>bax-tim, do‘s-ti-ni</em>), so‘z qator undoshli bo‘lib qolaveradi.</li>
       </ul>
+
+      <h3>2. Fonetik hodisalar (3 turi va 3 vositasi)</h3>
+      <ul>
+        <li>So‘zlarga turli vositalar qo‘shilishi natijasida tovushning <strong>tushishi, ortishi yoki almashishi</strong> fonetik hodisa (tovush o‘zgarishi) deyiladi.</li>
+        <li><strong>I. To‘liqsiz fe’llar (edi, ekan, emish) ta’sirida:</strong> qo‘shib yozilganda <em>«e»</em> unlisi tushadi (<em>aytgan edim → aytgandim, kelgan emish → kelganmish</em>).</li>
+        <li><strong>II. Ko‘makchi fe’lli so‘z qo‘shilmasi (KFSQ) tarkibida:</strong> <em>-a/-y</em> bilan tugagan fe’lga <em>olmoq</em> qo‘shilib yozilsa unli tushadi (<em>uxlay olmadim → uxlolmadim</em>); <em>bermoq</em> qo‘shilib yozilsa <em>b → v</em> almashadi (<em>kuylay berdi → kuylayverdi</em>).</li>
+        <li><strong>III. Qo‘shimchalar (ko‘makchi morfemalar) ta’sirida:</strong>
+          <br>• <em>Tovush tushishi:</em> <code>men+ni=meni, sen+ning=sening, burun+ingiz=burningiz, o‘g‘il+im=o‘g‘lim, ikki+ala=ikkala, sariq+ay=sarg‘ay, yig‘i+la=yig‘lamoq</code>.
+          <br>• <em>Tovush ortishi:</em> <code>shu+i+si=shunisi, bu+ga=bunga, u+da=unda, parvo+im=parvoyim, obro‘+i=obro‘yi, isi+q=issiq</code>.
+          <br>• <em>Tovush almashishi:</em> <code>bilak+im=bilagim, qishloq+ga=qishloqqa, bo‘ya+q=bo‘yoq, o‘qi+v=o‘quv, yosh+a=yashamoq, son+a+q=sanoq</code>.
+        </li>
+      </ul>
+      <div class="lesson-note">
+        <strong>Muhim eslatma:</strong> <em>uning</em> (u+ning) va <em>shuni</em> (shu+ni) so‘zlarida tovush ortishi yo‘q! Bir so‘zda ikkita fonetik hodisa bo‘lishi mumkin: <em>yig‘loqi = yig‘i + la + qi</em> (tushish + almashish), <em>shundayligi = shu + day + lik + i</em> (ortish + almashish).
+      </div>
     `,
     questions: [
       {
         id: "fh1",
-        q: "Quyida berilgan hukmlarning nechtasi noto‘g‘ri?\n1) Ayrim so‘zlarga egalik qo‘shimchalari qo‘shilganida so‘zda til o‘rta jarangli undoshning ortishi kuzatiladi.\n2) Asosi unli bilan tugagan sonlarga qo‘shilgan jamlovchi son qo‘shimchasi tarkibidagi unli tovush tushib qolishi mumkin.",
-        options: ["A) 2 tasi", "B) 1 tasi", "C) Ikkalasi ham to‘g‘ri", "D) Ikkalasi ham noto‘g‘ri"],
-        correct: 1,
-        explanation: "To‘g‘ri javob B (2-hukm noto‘g‘ri: 'ikkala', 'oltovlon' so‘zlarida qo‘shimcha emas, asos oxiridagi unli tushadi)."
+        q: "Quyida berilgan hukmlarning nechtasi noto‘g‘ri?\n1) Ayrim so‘zlarga egalik qo‘shimchalari qo‘shilganida so‘zda til o‘rta jarangli undoshning ortishi kuzatiladi.\n2) Asosi unli bilan tugagan sonlarga qo‘shilgan jamlovchi son qo‘shimchasi tarkibidagi unli tovush tushib qolishi mumkin.\n3) '-q' sifat yasovchi qo‘shimchasi qo‘shilganida so‘zdagi bir tor unli boshqa tor unliga almashishi mumkin.\n4) Ayrim fe’llarga fe’l nisbati qo‘shimchalari qo‘shilganida tovush tushishi hodisasi kuzatilishi mumkin.\n5) Ayrim olmoshlarga egalik qo‘shimchalari qo‘shilganida asos va qo‘shimcha o‘rtasida til oldi jarangli undosh ortishi mumkin.",
+        options: ["A) 2 tasi", "B) 3 tasi", "C) 1 tasi", "D) 4 tasi"],
+        correct: 2,
+        explanation: "To‘g‘ri javob C (faqat 2-hukm noto‘g‘ri). 'Ikkala', 'oltovlon' so‘zlarida qo‘shimcha tarkibidagi emas, balki yetakchi morfema (asos) oxiridagi unli tushadi."
       }
     ]
   },
@@ -575,12 +780,28 @@ const DEFAULT_TOPICS_DATA = [
     id: "morfemika",
     branch: "Morfemika",
     title: "3. Morfemika, Omonim qo‘shimchalar va Tarkib buzilishi",
-    summary: "Asos va qo‘shimcha, shakl yasovchilar, omonim qo‘shimchalar, odatdagi tartib buzilishi.",
+    summary: "Yetakchi va ko‘makchi morfema, qo‘shimchalarning 3 turi, omonim qo‘shimchalar qoidasi, so‘z tarkibining buzilishi.",
     theoryHtml: `
-      <h3>Asosiy nazariy qoidalar:</h3>
+      <h3>1. Morfema va uning turlari</h3>
       <ul>
-        <li><strong>Morfema:</strong> Asos (yetakchi morfema) va Qo‘shimcha (ko‘makchi morfema).</li>
-        <li><strong>Omonim qo‘shimchalar:</strong> So‘z yasovchi qo‘shimchalar faqat turli so‘z turkumlarini yasagandagina omonim bo‘ladi.</li>
+        <li>So‘zning eng kichik ma’noli qismiga <strong>morfema</strong> deyiladi. Morfemalar 2 turga bo‘linadi:
+          <br>1) <strong>Yetakchi morfema (asos):</strong> mustaqil lug‘aviy ma’no anglatadi;
+          <br>2) <strong>Ko‘makchi morfema (qo‘shimcha):</strong> asosga qo‘shilib, yangi ma’no yasaydi yoki shakl hosil qiladi.
+        </li>
+        <li><strong>Qo‘shimchalarning vazifasiga ko‘ra 3 turi:</strong>
+          <br>• <em>So‘z yasovchi qo‘shimchalar:</em> yangi lug‘aviy ma’noli so‘z yasaydi (<em>ish+chi, bil+im, o‘t+loq, suv+li</em>).
+          <br>• <em>Lug‘aviy shakl yasovchilar:</em> so‘zning ma’nosiga qo‘shimcha ma’no (ko‘plik, kichraytirish-erkalash, daraja, fe’l nisbati, bo‘lishsizlik, sifatdosh, ravishdosh, harakat nomi) qo‘shadi.
+          <br>• <em>Sintaktik shakl yasovchilar (munosabat shakllari):</em> so‘zlarni o‘zaro bog‘laydi (kelishik, egalik, shaxs-son, zamon, mayl qo‘shimchalari).
+        </li>
+      </ul>
+
+      <h3>2. Omonim va Sinonim qo‘shimchalar qoidasi</h3>
+      <ul>
+        <li><strong>Omonim (shakldosh) qo‘shimchalar:</strong> shakli bir xil, vazifasi/ma’nosi har xil qo‘shimchalar.
+          <br>— So‘z yasovchi qo‘shimchalar faqat <strong>turli so‘z turkumlarini</strong> yasagandagina omonim bo‘ladi (masalan, <code>-q/-k</code>: <em>o‘roq</em> — ot yasovchi, <em>iliq</em> — sifat yasovchi). Bir xil turkum yasasa (<em>ishchi, gulchi</em>), ko‘p ma’noli bo‘ladi, omonim emas!
+          <br>— So‘z yasovchi bilan shakl yasovchi (<code>-im</code>: <em>bilim</em> — ot yasovchi, <em>kitobim</em> — egalik) ham omonimdir.
+        </li>
+        <li><strong>So‘z tarkibining odatdagi tartibi va buzilishi:</strong> O‘zbek tilida odatda <code>Asos + so‘z yasovchi + lug‘aviy shakl yasovchi + sintaktik shakl yasovchi</code> tartibi amal qiladi. Agar asosdan oldin prefiks kelsa (<em>be+andisha, no+to‘g‘ri</em>) yoki so‘z yasovchidan oldin shakl yasovchi kelsa (<em>ko‘r+sat+kich, o‘ch+ir+g‘ich, yuv+in+di</em>), <strong>odatdagi tartib buzilgan</strong> hisoblanadi.</li>
       </ul>
     `,
     questions: [
@@ -590,6 +811,13 @@ const DEFAULT_TOPICS_DATA = [
         options: ["A) 1, 2, 3, 4", "B) 2, 3, 4", "C) 1, 2, 5", "D) 2, 4, 5"],
         correct: 3,
         explanation: "To‘g‘ri javob D (2, 4, 5). 'Yoza boshlamoq' — KFSQ, so‘z birikmasi emas."
+      },
+      {
+        id: "m2",
+        q: "«To‘kilmoqda tomchilab umr / Malaklarning gul kosasidan.» — Berilgan she’riy parchadagi to‘rtta morfemadan iborat so‘zning sintaktik vazifasini aniqlang.",
+        options: ["A) Hol", "B) Kesim, hol", "C) Kesim", "D) Aniqlovchi, kesim"],
+        correct: 0,
+        explanation: "To‘g‘ri javob A (Hol). 'Tomchilab' = tom + chi + la + b (4 ta morfema, hol)."
       }
     ]
   },
@@ -597,14 +825,25 @@ const DEFAULT_TOPICS_DATA = [
     id: "soz-yasalishi",
     branch: "So‘z yasalishi",
     title: "4. So‘zlarning tuzilish jihatdan turlari va So‘z yasalishi",
-    summary: "Sodda (tub/yasama), Qo‘shma so‘zlar, Juft so‘zlar va Takroriy so‘zlar (chiziqchali va chiziqchasiz).",
+    summary: "Sodda (tub/yasama), Qo‘shma so‘zlar, Juft va Takroriy so‘zlar imlosi, affiksatsiya, kompozitsiya, qo‘shma fe’l va KFSQ farqi.",
     theoryHtml: `
-      <h3>So‘zlarning tuzilish jihatdan 4 turi:</h3>
+      <h3>1. So‘zlarning tuzilish jihatdan 4 turi</h3>
       <ul>
-        <li><strong>1) Sodda so‘zlar:</strong> bitta asosdan tashkil topadi (<em>kitob, yig‘layotgan, suvni, libos, qiynoqlar, sariq, balandroq, aravakash</em>). Tarkibida so‘z yasovchi qo‘shimcha bo‘lmasa — <strong>sodda tub</strong>, bo‘lsa — <strong>sodda yasama</strong> deyiladi.</li>
+        <li><strong>1) Sodda so‘zlar:</strong> tarkibi bitta asosdan tashkil topadi (<em>kitob, yig‘layotgan, suvni, libos, qiynoqlar, sariq, balandroq, aravakash</em>).
+          <br>— Tarkibida so‘z yasovchi qo‘shimcha bo‘lmasa — <strong>sodda tub</strong>;
+          <br>— Tarkibida so‘z yasovchi qo‘shimcha bo‘lsa — <strong>sodda yasama</strong> deyiladi. Savollarda ikkalasi ham sodda so‘z sifatida baravar tahlil qilinadi.
+        </li>
         <li><strong>2) Qo‘shma so‘zlar:</strong> ikki va undan ortiq asosdan tashkil topadi (<em>qirqquloq, qiymataxta, balandparvoz, achchiqtosh, ertapishar, Janubiy Koreya, Quyi Chirchiq, jahl qilmoq, hadya etmoq, imkon bermoq, borib kelmoq, chiqib tushmoq, olib kelmoq</em>).</li>
-        <li><strong>3) Juft so‘zlar:</strong> ma’nodosh (sinonim) yoki zid ma’noli (antonim) so‘zlar juftligidan tuziladi (<em>qozon-tovoq, yem-xashak, yaxshi-yomon, savol-javob, ko‘rpa-to‘shak, savdo-sotiq, katta-kichik, do‘st-dushman, keldi-ketdi</em>).</li>
-        <li><strong>4) Takroriy so‘zlar:</strong> so‘zlarni takrorlash orqali hosil bo‘ladi (<em>idish-pidish, bug‘doy-mug‘doy, choy-poy, qator-qator, chelak-chelak, es-es, baland-baland, kulib-kulib, eshikma-eshik, qadam-baqadam, ochiqdan ochiq, to‘g‘ridan to‘g‘ri, uzundan uzun, yildan yilga</em>). Birinchi qismi chiqish kelishigida (<code>-dan</code>) bo‘lgan takroriy so‘zlar orasiga chiziqcha qo‘yilmaydi.</li>
+        <li><strong>3) Juft so‘zlar:</strong> bir-biriga sinonim (ma’nodosh) yoki antonim (zid ma’noli) so‘zlar juftligidan tuziladi (<em>qozon-tovoq, yem-xashak, yaxshi-yomon, savol-javob, ko‘rpa-to‘shak, savdo-sotiq, katta-kichik, do‘st-dushman, keldi-ketdi</em>).</li>
+        <li><strong>4) Takroriy so‘zlar:</strong> so‘zlarni takrorlash orqali hosil bo‘ladi (<em>idish-pidish, bug‘doy-mug‘doy, choy-poy, qator-qator, chelak-chelak, es-es, baland-baland, kulib-kulib, eshikma-eshik, qadam-baqadam, ochiqdan ochiq, to‘g‘ridan to‘g‘ri, uzundan uzun, yildan yilga</em>).
+          <br>— <strong>Imlo qoidasi:</strong> Birinchi qismi chiqish kelishigi (<code>-dan</code>) shaklida bo‘lgan takroriy so‘zlar orasiga chiziqcha qo‘yilmaydi (<em>ochiqdan ochiq, to‘g‘ridan to‘g‘ri, uzundan uzun, yildan yilga</em>), qolgan barcha takroriy so‘zlar chiziqcha bilan yoziladi.
+        </li>
+      </ul>
+
+      <h3>2. Qo‘shma fe’l va Ko‘makchi fe’lli so‘z qo‘shilmasi (KFSQ) farqi</h3>
+      <ul>
+        <li><code>fe’l + fe’l</code> birikmasida har ikki fe’l o‘z lug‘aviy ma’nosini saqlasa — <strong>qo‘shma fe’l</strong> (yasama): <em>borib kelmoq, olib chiqmoq, sotib olmoq</em>.</li>
+        <li>Ikkinchi qism o‘z ma’nosini yo‘qotib, harakatning tarzini bildirsa va birikmani birinchi fe’lning o‘zi bilan almashtirish mumkin bo‘lsa — <strong>KFSQ</strong> (yetakchi fe’lida yasalish bo‘lsa yasama, bo‘lmasa tub): <em>yozib oldi, o‘qib chiqdi, kulib yubordi</em>.</li>
       </ul>
     `,
     questions: [
@@ -622,15 +861,15 @@ const DEFAULT_TOPICS_DATA = [
       },
       {
         id: "sy2",
-        q: "Quyidagi birliklardan qaysilari qo‘shma so‘zlar (qo‘shma fe’l va qo‘shma ot) hisoblanadi?",
+        q: "Qaysi gapda uchta yasama so‘z qatnashgan?",
         options: [
-          "A) qozon-tovoq, yaxshi-yomon, keldi-ketdi",
-          "B) Janubiy Koreya, Quyi Chirchiq, jahl qilmoq, hadya etmoq, borib kelmoq",
-          "C) kitob, aravakash, balandroq, qiynoqlar",
-          "D) bug‘doy-mug‘doy, qator-qator, es-es"
+          "A) Inshodagi xatoliklar nisbati o‘zgarishi umumiy ko‘rsatkichga ta’sir qilmaydi.",
+          "B) Bu muammoni boshqachasiga hal qilishni o‘ylab ko‘rish kerak.",
+          "C) Hoshimjon tashlandiq bir uydan sehrli qalpoqcha topib oldi.",
+          "D) Osmonning tiniq, zangori gumbazida to‘lin oy o‘z o‘tovini tikkan."
         ],
         correct: 1,
-        explanation: "To‘g‘ri javob B: ikki va undan ortiq asosdan tuzilgan qo‘shma ot va qo‘shma fe’llar."
+        explanation: "To‘g‘ri javob B: 'boshqachasiga' (yasama ravish), 'hal qilmoq' (qo‘shma fe’l), 'o‘ylab ko‘rish' (yetakchi fe’li yasama bo‘lgan KFSQ)."
       }
     ]
   },
@@ -638,20 +877,37 @@ const DEFAULT_TOPICS_DATA = [
     id: "ot-sifat-son",
     branch: "Morfologiya",
     title: "5. Mustaqil so‘z turkumlari: Ot, Sifat va Son",
-    summary: "Ot, sifat va son ma’no turlari hamda gapdagi sintaktik vazifalari.",
+    summary: "Atoqli va turdosh otlar, belgisiz kelishiklar, sifat darajalari va otlashishi, sonning ma’no turlari va hisob so‘zlar.",
     theoryHtml: `
-      <h3>Asosiy nazariy qoidalar:</h3>
+      <h3>1. Ot so‘z turkumi</h3>
       <ul>
-        <li><strong>Sifat:</strong> Otga bog‘lansa sifatlovchi aniqlovchi, fe’lga bog‘lansa tarz holi bo‘ladi.</li>
+        <li><strong>Ma’no turlari:</strong> <em>Atoqli otlar</em> (shaxs, joy, tashkilot, asar nomlari — bosh harf bilan yoziladi) va <em>turdosh otlar</em> (konkret va mavhum otlar; yakka va jamlovchi otlar).</li>
+        <li><strong>Belgisiz kelishiklar:</strong>
+          <br>— <em>Belgisiz qaratqich kelishigi:</em> <code>-ning</code> qo‘shimchasi tushib qoladi, lekin qaralmishda egalik qo‘shimchasi saqlanadi (<em>maktab bog‘i, suv quvurlari, bug‘doy dalasi</em>) — gapda <strong>qaratqich aniqlovchi</strong> bo‘ladi.
+          <br>— <em>Belgisiz tushum kelishigi:</em> <code>-ni</code> tushib qoladi (<em>kitob o‘qidi, xat yozdi</em>) — gapda <strong>vositasiz to‘ldiruvchi</strong> bo‘ladi.
+        </li>
+      </ul>
+
+      <h3>2. Sifat so‘z turkumi</h3>
+      <ul>
+        <li><strong>Asliy va nisbiy sifatlar:</strong> Asliy sifatlar darajalanadi (<em>oq, shirin, katta</em>); nisbiy sifatlar darajalanmaydi, boshqa turkumlardan yasaladi (<em>devoriy, yozgi, aqlli, suvsiz</em>).</li>
+        <li><strong>Sifatning 4 darajasi:</strong> Oddiy (<em>yaxshi</em>), Qiyosiy (<em>yaxshiroq</em>), Orttirma (<em>eng yaxshi, qip-qizil, yam-yashil, juda baland</em>), Ozaytirma (<em>och sariq, qizg‘ish, ko‘kimtir</em>).</li>
+        <li><strong>Sintaktik vazifasi:</strong> Otga bog‘lansa — <strong>sifatlovchi aniqlovchi</strong>; fe’lga (jumladan harakat nomiga) bog‘lansa — <strong>tarz holi</strong> (<em>erkin yashash, to‘g‘ri joylashtirish</em>).</li>
+      </ul>
+
+      <h3>3. Son so‘z turkumi</h3>
+      <ul>
+        <li><strong>Ma’no turlari (6 ta):</strong> Sanoq sonlar (<em>miqdor, dona, chama, jamlovchi, taqsim, kasr</em>) va Tartib sonlar (<code>-nchi/-inchi</code>).</li>
+        <li><strong>Imlosi:</strong> Jamlovchi <code>-ov, -ala, -ovlon</code> qo‘shimchalari 1 dan 7 gacha (shuningdek <em>o‘n</em> soniga: <em>o‘novlon</em>) qo‘shiladi.</li>
       </ul>
     `,
     questions: [
       {
         id: "oss1",
-        q: "«Bug‘doy dalasida olib borilayotgan ishlar fermerga yoqmadi» gapida «olib borilayotgan» birikmasining sintaktik vazifasi nima?",
-        options: ["A) Ega", "B) Sifatlovchi aniqlovchi", "C) Kesim", "D) Vositasiz to‘ldiruvchi"],
-        correct: 1,
-        explanation: "To‘g‘ri javob B: 'qanday ishlar?' so‘rog‘iga javob bo‘lib 'ishlar' egasiga bog‘langan sifatlovchi aniqlovchi."
+        q: "«Bizning xalqimiz erkin yashashni istaydi» gapidagi «erkin» so‘zining so‘z turkumi va sintaktik vazifasi qaysi javobda to‘g‘ri ko‘rsatilgan?",
+        options: ["A) Ravish — ravish (tarz) holi", "B) Sifat — sifatlovchi aniqlovchi", "C) Sifat — ravish (tarz) holi", "D) Ravish — sifatlovchi aniqlovchi"],
+        correct: 2,
+        explanation: "To‘g‘ri javob C: 'erkin' — sifat, harakat nomiga ('yashashni') bog‘lanib tarz holi vazifasida kelgan."
       }
     ]
   },
@@ -659,20 +915,38 @@ const DEFAULT_TOPICS_DATA = [
     id: "olmosh-ravish",
     branch: "Morfologiya",
     title: "6. Olmosh va Ravish so‘z turkumlari",
-    summary: "Olmoshning 7 ma’no turi, ravishning 6 ma’no turi, ko‘makchi va ravish farqi.",
+    summary: "Olmoshning 7 ma’no turi, 'o‘zga' va 'hech' so‘zlari, ravishning 6 ma’no turi, ko‘makchi va ravish farqi.",
     theoryHtml: `
-      <h3>Asosiy nazariy qoidalar:</h3>
+      <h3>1. Olmoshning 7 ma’no turi</h3>
       <ul>
-        <li><strong>Ravish turlari:</strong> Holat, payt, o‘rin, daraja-miqdor, sabab va maqsad ravishlari.</li>
+        <li><strong>Kishilik:</strong> <em>men, sen, u, biz, siz, ular</em> (<em>men, sen, u</em> olmoshlariga <code>-ni, -ning, -niki</code> qo‘shilganda bitta <em>n</em> tushadi: <em>meni, sening, uniki</em>).</li>
+        <li><strong>O‘zlik:</strong> <em>o‘z</em> (egalik qo‘shimchasi bilan ishlatiladi: <em>o‘zim, o‘zing, o‘zi</em>).</li>
+        <li><strong>Ko‘rsatish:</strong> <em>bu, shu, u, o‘sha, mana, ana, mana bu, ana shu</em> (<em>u, bu, shu, o‘sha</em> olmoshlariga <code>-ga, -da, -dan, -day, -cha</code> qo‘shilganda bitta <em>n</em> ortadi: <em>unga, bunda, shunday</em>).</li>
+        <li><strong>So‘roq:</strong> <em>kim, nima, qanday, qancha, necha, qayer, qachon, nega</em>.</li>
+        <li><strong>Belgilash:</strong> <em>hamma, barcha, bari, har kim, har bir, har nima</em>.</li>
+        <li><strong>Bo‘lishsizlik:</strong> <em>hech kim, hech nima, hech qachon, hech qanday, hech bir</em> (kesim inkor shaklida bo‘ladi).</li>
+        <li><strong>Gumon:</strong> <em>kimdir, nimadir, allakim, allanima, biror, birorta</em>.</li>
       </ul>
+
+      <h3>2. Ravish so‘z turkumi (6 ma’no turi)</h3>
+      <ul>
+        <li><strong>Holat (tarz):</strong> <em>tez, sekin, piyoda, asta, mardlarcha, to‘satdan, birga, muntazam</em>.</li>
+        <li><strong>Payt:</strong> <em>kecha, bugun, ertaga, hozir, avval, keyin, so‘ng, doim, bultur, haligacha</em>.</li>
+        <li><strong>O‘rin:</strong> <em>uzoqda, yaqindan, oldinda, orqaga, yuqoriga, pastda, ichkaridan</em>.</li>
+        <li><strong>Daraja-miqdor:</strong> <em>juda, eng, g‘oyat, biroz, sal, ancha, ko‘p, kam, picha</em>.</li>
+        <li><strong>Sabab va Maqsad:</strong> <em>noiloj, ilojsiz</em> (sabab); <em>ataylab, jo‘rttaga, qasddan</em> (maqsad).</li>
+      </ul>
+      <div class="lesson-note">
+        <strong>Farqlang:</strong> <em>keyin, oldin, so‘ng, avval</em> so‘zlari <code>-dan</code> kelishigidan keyin kelsa <strong>ko‘makchi</strong> (<em>darsdan keyin</em>), boshqa o‘rinlarda <strong>payt ravishi</strong> (<em>keyin kelaman</em>) bo‘ladi.
+      </div>
     `,
     questions: [
       {
         id: "or1",
-        q: "«keyin, oldin, so‘ng, avval» so‘zlari «-dan» kelishigidan keyin kelsa qanday so‘z turkumiga o‘tadi?",
-        options: ["A) Sof sifat", "B) Ko‘makchi (vazifadosh ko‘makchi)", "C) Bog‘lovchi", "D) Modal so‘z"],
-        correct: 1,
-        explanation: "To‘g‘ri javob B: '-dan' kelishigidan keyin kelsa vazifadosh ko‘makchi hisoblanadi."
+        q: "Quyidagi gaplarning qaysi birida ajratib ko‘rsatilgan so‘z ravish emas, balki ko‘makchi vazifasida kelgan?",
+        options: ["A) Avval o‘yla, keyin so‘yla.", "B) Keyin dadam har birimizga sovg‘a berdi.", "C) Xonaga kattalardan keyin kiraman.", "D) Hoshimjon bir mahal do‘sti bilan kirib keldi."],
+        correct: 2,
+        explanation: "To‘g‘ri javob C: 'kattalardan keyin' birikmasida '-dan' dan keyin kelgan 'keyin' — vazifadosh ko‘makchi."
       }
     ]
   },
@@ -680,20 +954,38 @@ const DEFAULT_TOPICS_DATA = [
     id: "fel-ismlar",
     branch: "Morfologiya",
     title: "7. Fe’l, Ismlar guruhi va Bog‘lamalar",
-    summary: "5 ta fe’l nisbati, o‘timli/o‘timsizlik, 3 mayl, xoslangan shakllar, ismlar va bog‘lamalar.",
+    summary: "O‘timli va o‘timsiz fe’llar, 5 ta fe’l nisbati, 3 mayl, zamon va shaxs-son, xoslangan shakllar, ismlar va bog‘lamalar.",
     theoryHtml: `
-      <h3>Asosiy nazariy qoidalar:</h3>
+      <h3>1. Fe’lning o‘timli/o‘timsizligi va 5 nisbati</h3>
       <ul>
-        <li><strong>Fe’l nisbatlari (5 ta):</strong> Aniq, o‘zlik, majhul, birgalik, orttirma.</li>
+        <li><strong>O‘timli fe’l:</strong> tushum kelishigidagi (<code>-ni</code>, belgili yoki belgisiz) so‘zni boshqara oladi (<em>o‘qimoq, yozmoq, ko‘rmoq</em>). <strong>O‘timsiz fe’l:</strong> <code>-ni</code> ni boshqara olmaydi (<em>uxlamoq, bormoq, kulmoq</em>).</li>
+        <li><strong>Fe’l nisbatlari (5 ta):</strong>
+          <br>1) <em>Aniq nisbat:</em> maxsus qo‘shimchasi yo‘q;
+          <br>2) <em>O‘zlik nisbat (<code>-n/-in, -l/-il</code>):</em> harakat bajaruvchining o‘ziga qaytadi (<em>yuvindi, tarandi, bezandi</em>);
+          <br>3) <em>Majhul nisbat (<code>-l/-il, -n/-in</code>):</em> bajaruvchi noma’lum yoki «tomonidan» bilan ko‘rsatiladi (<em>nazorat qilinadi, xat yozildi, archalar bezaldi</em>);
+          <br>4) <em>Birgalik nisbat (<code>-sh/-ish</code>):</em> harakat birgalashib bajariladi (<em>yordamlashdi, kulishdi</em>);
+          <br>5) <em>Orttirma nisbat (<code>-dir/-tir, -gaz/-giz, -t, -ir, -ar</code>):</em> boshqa shaxs orqali bajartirish (<em>yozdirdi, o‘qitdi, ichirdi</em>).
+        </li>
+      </ul>
+
+      <h3>2. Fe’lning xoslangan shakllari, Ismlar va Bog‘lamalar</h3>
+      <ul>
+        <li><strong>Xoslangan shakllar (3 ta):</strong>
+          <br>• <em>Harakat nomi (<code>-sh/-ish, -moq, -v/-uv</code>):</em> otga xoslanadi (<em>o‘qish, joylashtirish, yozuv</em>);
+          <br>• <em>Sifatdosh (<code>-gan/-kan/-qan, -yotgan, -adigan/-ydigan, -r/-ar, -uvchi</code>):</em> sifatga xoslanadi (<em>olib borilayotgan, o‘qigan</em>);
+          <br>• <em>Ravishdosh (<code>-b/-ib, -a/-y, -gach, -guncha, -gani</code>):</em> ravishga xoslanadi (<em>kulib, borib</em>).
+        </li>
+        <li><strong>Ismlar guruhi:</strong> Ot, sifat, son, olmosh, taqlid so‘zlar + <strong>harakat nomi</strong> va <strong>sifatdosh</strong>.</li>
+        <li><strong>Bog‘lamalar:</strong> kesimlik qo‘shimchalari (<code>-man, -san, -dir</code>), <em>bo‘lmoq, hisoblanmoq, sanalmoq</em>, to‘liqsiz fe’llar (<em>edi, ekan, emish, emas</em>) hamda harakat nomidan keyingi <em>kerak, lozim, zarur, shart</em>.</li>
       </ul>
     `,
     questions: [
       {
         id: "fi1",
-        q: "«nazorat qilinadi» kesimi qaysi nisbatda?",
-        options: ["A) Aniq nisbat", "B) Majhul nisbat", "C) Orttirma nisbat", "D) Birgalik nisbat"],
+        q: "Quyidagi gaplarning qaysilarida majhul nisbatdagi fe’l qatnashgan?\n1. Hozirda o‘qituvchilar tomonidan 'klaster' usuli ko‘p foydalanilmoqda.\n2. Jinoyatning sabablari tergovchi tomonidan aniqlandi.\n3. Atrof chinnidek tozalangan edi.\n4. Archalar juda erta bezaldi.",
+        options: ["A) Faqat 3, 4", "B) 1, 2, 3, 4", "C) Faqat 1, 2", "D) Faqat 2, 3"],
         correct: 1,
-        explanation: "To‘g‘ri javob B: '-il-' qo‘shimchasi orqali majhul nisbat shakllangan."
+        explanation: "To‘g‘ri javob B: 'kim tomonidan?' qo‘llansa ham fe’l majhul nisbatda ekanligini saqlaydi."
       }
     ]
   },
@@ -701,20 +993,35 @@ const DEFAULT_TOPICS_DATA = [
     id: "yordamchi-alohida",
     branch: "Morfologiya",
     title: "8. Yordamchi va Alohida olingan so‘z turkumlari",
-    summary: "Bog‘lovchi, ko‘makchi, yuklama, undov, modal va taqlid so‘zlar.",
+    summary: "Bog‘lovchi, ko‘makchi, yuklama, vazifadosh yordamchilar hamda undov, modal va taqlid so‘zlar.",
     theoryHtml: `
-      <h3>Asosiy nazariy qoidalar:</h3>
+      <h3>1. Yordamchi so‘z turkumlari (3 ta)</h3>
       <ul>
-        <li><strong>Yordamchilar:</strong> Bog‘lovchilar, ko‘makchilar va yuklamalar.</li>
+        <li><strong>Bog‘lovchilar:</strong> uyushiq bo‘laklar va qo‘shma gap qismlarini bog‘laydi.
+          <br>— <em>Teng bog‘lovchilar:</em> biriktiruv (<em>va, hamda, bilan, -u/-yu, -da</em>), zidlov (<em>ammo, lekin, biroq, balki</em>), ayiruv (<em>yo, yoki, yoxud, goh...goh, dam...dam</em>), inkor (<em>na...na</em>).
+          <br>— <em>Ergashtiruvchi bog‘lovchilar:</em> aniqlov (<em>ya’ni, -ki</em>), sabab (<em>chunki, negaki, shuning uchun</em>), shart (<em>agar, basharti, garchi</em>), chog‘ishtiruv (<em>go‘yo, go‘yoki</em>).
+        </li>
+        <li><strong>Ko‘makchilar:</strong> ot/olmosh/harakat nomidan keyin kelib, ularni boshqa so‘zga tobelaydi:
+          <br>— <em>Sof ko‘makchilar:</em> <em>bilan, uchun, kabi, singari, sari, sayin, uzra, qadar, tufayli, sababli, orqali, haqida</em>;
+          <br>— <em>Vazifadosh ko‘makchilar:</em> <em>tomon, bo‘ylab, qarab, qaramay, keyin, oldin, avval, so‘ng, boshqa, tashqari</em>.
+        </li>
+        <li><strong>Yuklamalar:</strong> so‘z yoki gapga qo‘shimcha ma’no (so‘roq <code>-mi, -chi, -a/-ya</code>, kuchaytiruv-ta’kid <code>axir, hatto, -ku, -da, -oq/-yoq</code>, ayiruv-chegaralov <code>faqat, -gina</code>, gumon <code>-dir</code>, inkor <code>na...na, sira, aslo</code>) yuklaydi.</li>
+      </ul>
+
+      <h3>2. Alohida olingan so‘z turkumlari (3 ta)</h3>
+      <ul>
+        <li><strong>Undov so‘zlar:</strong> his-hayajon (<em>oh, uh, voy, ofarin, barakalla</em>) va buyruq-xitob (<em>hoy, ey, allo, pisht, beh-beh</em>).</li>
+        <li><strong>Modal so‘zlar:</strong> so‘zlovchining fikrga munosabatini bildiradi (<em>albatta, shubhasiz, ehtimol, balki, shekilli, afsuski, attang, demak, xullas, menimcha</em>) — gapda <strong>kirish so‘z</strong> bo‘ladi.</li>
+        <li><strong>Taqlid so‘zlar:</strong> tovushga (<em>taq-tuq, gumbur-gumbur, qars-qurs</em>) va holatga (<em>yalt-yult, lip-lip, g‘imir-g‘imir</em>) taqlid.</li>
       </ul>
     `,
     questions: [
       {
         id: "ya1",
-        q: "«ammo, lekin, biroq» qanday bog‘lovchilar sirasiga kiradi?",
-        options: ["A) Biriktiruv bog‘lovchilari", "B) Zidlov bog‘lovchilari", "C) Ayiruv bog‘lovchilari", "D) Sabab bog‘lovchilari"],
-        correct: 1,
-        explanation: "To‘g‘ri javob B: zidlov bog‘lovchilaridir."
+        q: "«Uzun yog‘och topdi-da, olmani o‘ziga tomon hayday boshladi, ammo olma quvlik qilib yigitni aldar, yog‘och uchi tegishi bilanoq suvga bir shong‘ib qochib qolar edi.» gapidagi yordamchi so‘zlar haqida to‘g‘ri fikrlarni toping:\n1) Bitta sof, bitta vazifadosh bog‘lovchi qatnashgan.\n2) Ikkita kuchaytiruv-ta’kid yuklamasi qatnashgan.\n3) Bitta sof, bitta vazifadosh ko‘makchi qatnashgan.\n4) Barcha yordamchi so‘z turkumiga oid birliklar qatnashgan.",
+        options: ["A) 1, 3, 4", "B) 1, 2, 4", "C) 1, 2, 3", "D) 1, 2, 3, 4"],
+        correct: 0,
+        explanation: "To‘g‘ri javob A (1, 3, 4). 'ammo' — sof bog‘lovchi, '-da' — vazifadosh bog‘lovchi; '-oq' ('bilanoq') — bitta kuchaytiruv-ta’kid yuklamasi; 'bilan' — sof ko‘makchi, 'tomon' — vazifadosh ko‘makchi."
       }
     ]
   },
@@ -722,20 +1029,28 @@ const DEFAULT_TOPICS_DATA = [
     id: "soz-birikmasi",
     branch: "Sintaksis",
     title: "9. Grammatik aloqa va So‘z birikmasi turlari",
-    summary: "Teng va tobe aloqa, bitishuv, boshqaruv, moslashuv.",
+    summary: "Teng va tobe aloqa, hokim va tobe so‘z, bitishuv, boshqaruv, moslashuv, otli va fe’lli so‘z birikmalari.",
     theoryHtml: `
-      <h3>Asosiy nazariy qoidalar:</h3>
+      <h3>1. Grammatik aloqa turlari</h3>
       <ul>
-        <li><strong>Moslashuv:</strong> <em>ekinlarning rivojlanishi</em> — qaratqich kelishigi va egalik qo‘shimchasi orqali bog‘langan moslashuvli so‘z birikmasi.</li>
+        <li><strong>Teng aloqa:</strong> sanash ohangi yoki teng bog‘lovchilar orqali teng huquqli bo‘laklarning bog‘lanishi (<em>olma va anor, o‘qidi hamda yozdi</em>). Teng aloqadan <strong>so‘z birikmasi hosil bo‘lmaydi</strong>!</li>
+        <li><strong>Tobe aloqa:</strong> biri ikkinchisiga (hokim so‘zga) bo‘ysunib, uning ma’nosini izohlaydi. <code>Ega + Kesim</code> bog‘lanishi tobe aloqa sanalsa-da, ular <strong>gap</strong> (predikativ birlik) bo‘lgani uchun so‘z birikmasi hisoblanmaydi.</li>
+      </ul>
+
+      <h3>2. Tobe aloqaning 3 usuli</h3>
+      <ul>
+        <li><strong>1) Bitishuv:</strong> tobe so‘z hokim so‘zga hech qanday qo‘shimcha va ko‘makchisiz, faqat so‘z tartibi va ohang orqali bog‘lanadi (<em>baland bino, tez yurmoq, to‘g‘ri joylashtirish, olib borilayotgan ishlar</em>).</li>
+        <li><strong>2) Boshqaruv:</strong> tobe so‘z hokim so‘z talabi bilan tushum, jo‘nalish, o‘rin-payt, chiqish kelishiklari (belgili/belgisiz) yoki ko‘makchilar orqali bog‘lanadi (<em>unuvchanligini tekshiradi, fermerga yoqmadi, dalasida tekshiradi, do‘sti bilan keldi</em>).</li>
+        <li><strong>3) Moslashuv:</strong> qaratqich kelishigi (<code>-ning</code>, belgili yoki belgisiz) va egalik qo‘shimchalari (<code>-m, -ng, -i/-si</code>) orqali shaxs-sonda moslashib bog‘lanish (<em>ekinlarning rivojlanishi, bug‘doy dalasi, urug‘likning unuvchanligi</em>).</li>
       </ul>
     `,
     questions: [
       {
         id: "sb1",
-        q: "«ekinlarning rivojlanishi» qanday aloqa usulidagi birikma?",
-        options: ["A) Bitishuv", "B) Boshqaruv", "C) Moslashuv", "D) Teng bog‘lanish"],
-        correct: 2,
-        explanation: "To‘g‘ri javob C: qaratqich (-ning) va egalik (-i) bilan bog‘langan moslashuvli birikma."
+        q: "«Biz Furqat va Mashrabning g‘azallarini yodladik» gapida nechta moslashuvli tobe aloqa va nechta moslashuvli so‘z birikmasi bor?",
+        options: ["A) 2 ta aloqa, 2 ta birikma", "B) 3 ta aloqa, 2 ta birikma", "C) 3 ta aloqa, 3 ta birikma", "D) 1 ta aloqa, 2 ta birikma"],
+        correct: 1,
+        explanation: "To‘g‘ri javob B: 3 ta moslashuvli tobe aloqa ('Biz yodladik', 'Furqatning g‘azallari', 'Mashrabning g‘azallari'), lekin 2 ta moslashuvli so‘z birikmasi (ega+kesim gap sanaladi)."
       }
     ]
   },
@@ -743,25 +1058,57 @@ const DEFAULT_TOPICS_DATA = [
     id: "bosh-bolaklar",
     branch: "Sintaksis",
     title: "10. Bosh bo‘laklar (Kesim, Ega), Egali/Egasiz gaplar va Tire",
-    summary: "Qo‘shma fe’l kesimlar, ega, egali/egasiz gaplar, tire qoidalari.",
+    summary: "Kesimdan boshlab tahlil qilish, ot kesim va fe’l kesim, sodda/murakkab kesim, ega, egasiz gaplar, ega va kesim orasida tire.",
     theoryHtml: `
-      <h3>Asosiy nazariy qoidalar:</h3>
+      <h3>1. Kesim va uning turlari (1-darajali bo‘lak)</h3>
       <ul>
-        <li><strong>Qo‘shma fe’l kesim:</strong> <em>nazorat qilinadi, hadya etdi, borib keldi</em> kabi qo‘shma fe’llar yaxlit bitta <strong>Kesim</strong> olinadi.</li>
+        <li>Gapning asosiy predikativ markazi — <strong>Kesim</strong>. Tahlil har doim kesimni topishdan boshlanadi va qolgan bo‘laklar kesimdan so‘roq berish orqali aniqlanadi.</li>
+        <li><strong>Ifodalanishiga ko‘ra:</strong>
+          <br>— <em>Fe’l kesim:</em> sof fe’l (zamon-mayl shakllari) va ravishdosh bilan ifodalanadi (<em>tekshiradi, yoqmadi, nazorat qilinadi, unib chiqadi</em>).
+          <br>— <em>Ot kesim:</em> fe’ldan boshqa barcha mustaqil turkumlar (ot, sifat, son, olmosh, ravish, taqlid) hamda fe’lning <strong>harakat nomi</strong> va <strong>sifatdosh</strong> shakllari bilan ifodalanadi (<em>kasb egasidir, davolanishingiz kerak, maqsadimiz — o‘qish</em>).
+        </li>
+        <li><strong>Tuzilishiga ko‘ra:</strong> <em>Sodda kesim</em> (bir so‘zdan, jumladan qo‘shma so‘z va KFSQdan iborat) va <em>Murakkab kesim</em> (ism + bog‘lama: <em>yozgan edim, o‘qishingiz kerak</em>).</li>
+      </ul>
+
+      <h3>2. Ega va Egali / Egasiz gaplar</h3>
+      <ul>
+        <li><strong>Ega:</strong> kesimdan <em>«kim?», «nima?», «qayer?»</em> so‘roqlariga javob bo‘ladi; bosh kelishikda keladi (<em>fermer, nihollar, ishlar, rivojlanishi, joylashtirish</em>).</li>
+        <li><strong>Egasiz gap turlari:</strong>
+          <br>1) <em>Egasi ma’lum (shaxsi aniq) gap:</em> ega tushirilgan bo‘lsa-da, kesimning shaxs-son qo‘shimchasidan aniq bilinadi (<em>Ertaga kelaman</em>).
+          <br>2) <em>Egasi umumlashgan gap:</em> barchaga tegishli hukm, maqol-matallar (<em>Yetti o‘lchab, bir kes</em>).
+          <br>3) <em>Egasi noma’lum (shaxsi noaniq) gap:</em> 3-shaxs ko‘plikda bo‘lib, bajaruvchini tiklab bo‘lmaydi (<em>Eshikni taqillatishdi</em>).
+          <br>4) <em>Atov (nominativ) gap va So‘z-gaplar:</em> mavjudlikni tasdiqlovchi (<em>Bahor. Quyoshli kun.</em>) yoki tasdiq/inkor/undov bildiruvchi bir so‘zli gaplar (<em>Ha. Albatta. Rahmat!</em>).
+        </li>
+      </ul>
+
+      <h3>3. Ega va kesim orasida tire (—) qo‘yilishi</h3>
+      <ul>
+        <li>Ega bilan ot kesim orasida <code>-dir</code> kesimlik qo‘shimchasi tushib qolganda qo‘yiladi:
+          <br>— Kesim bosh kelishikdagi ot bilan ifodalansa (<em>Kitob — bilim manbai</em>);
+          <br>— Ega yoki kesim harakat nomi bilan ifodalansa (<em>O‘qish — yuksalish</em>);
+          <br>— Ega ko‘rsatish olmoshi (<em>bu, shu, u, o‘sha</em>) bilan ifodalansa (<em>Bu — bizning maktab</em>).
+        </li>
       </ul>
     `,
     questions: [
       {
         id: "bb1",
-        q: "«Bug‘doy dalasida olib borilayotgan ishlar fermerga yoqmadi» gapida ega va kesim qaysilar?",
+        q: "Quyidagi gaplarning qaysi birida murakkab ot kesim qatnashgan?",
+        options: ["A) Men bu topshiriqni kecha yozgan edim.", "B) Ruhiy illatning davosi — o‘qish.", "C) Siz ham uzoq vaqt davolanishingiz kerak.", "D) Kosadagi ovqatni shosha-pisha ichib qo‘ydi."],
+        correct: 2,
+        explanation: "To‘g‘ri javob C ('davolanishingiz kerak') — harakat nomi + 'kerak' bog‘lamasi."
+      },
+      {
+        id: "bb2",
+        q: "«Bug‘doy dalasida fermer urug‘likning unuvchanligini tekshiradi, shuning uchun ekinlarning rivojlanishi muntazam nazorat qilinadi.» gapining ikkinchi qismida kesim va ega qaysi birliklar?",
         options: [
-          "A) Ega — fermerga, Kesim — yoqmadi",
-          "B) Ega — ishlar, Kesim — yoqmadi",
-          "C) Ega — Bug‘doy, Kesim — olib borilayotgan",
-          "D) Ega — dalasida, Kesim — yoqmadi"
+          "A) Kesim — qilinadi, Ega — nazorat",
+          "B) Kesim — nazorat qilinadi, Ega — rivojlanishi",
+          "C) Kesim — rivojlanishi, Ega — nazorat qilinadi",
+          "D) Kesim — muntazam, Ega — ekinlarning"
         ],
         correct: 1,
-        explanation: "To‘g‘ri javob B: 'yoqmadi' — fe’l kesim; nima yoqmadi? — 'ishlar' (ega)."
+        explanation: "To‘g‘ri javob B: 'nazorat qilinadi' — qo‘shma fe’l kesim; nima nazorat qilinadi? — 'rivojlanishi' (ega)."
       }
     ]
   },
@@ -769,20 +1116,53 @@ const DEFAULT_TOPICS_DATA = [
     id: "ikkinchi-darajali",
     branch: "Sintaksis",
     title: "11. Ikkinchi darajali bo‘laklar (Qo‘shma gaplargacha yakuniy mavzu)",
-    summary: "To‘ldiruvchi, aniqlovchi, hol — mustaqil va nomustaqil turlari.",
+    summary: "Vositali va vositasiz to‘ldiruvchi, qaratqich/sifatlovchi/izohlovchi aniqlovchi, holning 6 ma’no turi, mustaqil va nomustaqil bo‘laklar.",
     theoryHtml: `
-      <h3>Asosiy nazariy qoidalar:</h3>
+      <h3>1. To‘ldiruvchi (2-darajali bo‘lak)</h3>
       <ul>
-        <li><strong>Kesimdan teskari so‘roq:</strong> Kesim yaxlit ajratilgach, undan «nima?», «nimani?», «qayerda?», «qanday?» kabi so‘roqlar beriladi.</li>
+        <li><strong>Vositasiz to‘ldiruvchi:</strong> <em>kimni? nimani? qayerni?</em> so‘roqlariga javob bo‘ladi, belgili (<code>-ni</code>) yoki belgisiz tushum kelishigida keladi (<em>unuvchanligini tekshiradi, kitob o‘qidi</em>).</li>
+        <li><strong>Vositali to‘ldiruvchi:</strong> <em>kimga? nimaga? kimda? nimada? kimdan? nimadan? kim bilan? nima haqida?</em> kabi so‘roqlarga javob bo‘ladi; jo‘nalish, o‘rin-payt, chiqish kelishiklari yoki ko‘makchilar bilan shakllanadi (<em>fermerga yoqmadi, do‘sti bilan keldi</em>).</li>
       </ul>
+
+      <h3>2. Aniqlovchi (2-darajali bo‘lak)</h3>
+      <ul>
+        <li><strong>Qaratqich aniqlovchi:</strong> <em>kimning? nimaning? qayerning?</em> — belgili (<code>-ning</code>) yoki belgisiz (<em>urug‘likning unuvchanligi, bug‘doy dalasi, suv quvurlari</em>).</li>
+        <li><strong>Sifatlovchi aniqlovchi:</strong> <em>qanday? qanaqa? qaysi? qancha? nechanchi?</em> — narsa-predmetning belgisini bildiradi (<em>olib borilayotgan ishlar, katta-katta yutuqlar</em>).</li>
+        <li><strong>Izohlovchi:</strong> otga boshqa bir ot orqali qo‘shimcha nom/unvon/kasb berib izohlaydi (<em>professor Karimov, ona Vatan, o‘qituvchi Nodira</em>).</li>
+      </ul>
+
+      <h3>3. Hol va uning 6 ma’no turi (2-darajali bo‘lak)</h3>
+      <ul>
+        <li><strong>1) Ravish (tarz) holi:</strong> <em>qanday? qay tarzda?</em> (<em>to‘g‘ri joylashtirish, bir tekis unib chiqadi, muntazam nazorat qilinadi</em>).</li>
+        <li><strong>2) Payt holi:</strong> <em>qachon? qachongacha? qachondan beri?</em> (<em>kecha, bahorda, darsdan keyin</em>).</li>
+        <li><strong>3) O‘rin holi:</strong> <em>qayerda? qayerga? qayerdan?</em> (<em>bug‘doy dalasida, zavodlarda</em>).</li>
+        <li><strong>4) Daraja-miqdor holi:</strong> <em>qancha? qay darajada?</em> (<em>juda ko‘p, ancha</em>).</li>
+        <li><strong>5) Sabab holi:</strong> <em>nima sababdan? nega?</em> (<em>aralashish tufayli, davolaganim uchun</em>).</li>
+        <li><strong>6) Maqsad holi:</strong> <em>nima maqsadda?</em> (<em>davolash uchun, o‘qigani</em>).</li>
+      </ul>
+      <div class="lesson-note">
+        <strong>Mustaqil va Nomustaqil bo‘laklar:</strong> Kesimga bevosita tobelangan to‘ldiruvchi va hollar — <strong>mustaqil</strong>; kesimdan boshqa bo‘lakka (masalan, sifatdosh yoki harakat nomiga: <em>dalasida olib borilayotgan</em>) tobelanganlari — <strong>nomustaqil</strong> bo‘lak deyiladi.
+      </div>
     `,
     questions: [
       {
         id: "id1",
-        q: "«Bug‘doy dalasida fermer urug‘likning unuvchanligini tekshiradi» qismida «tekshiradi» kesimidan «nimani?» so‘rog‘iga javob bo‘lgan bo‘lak qaysi?",
-        options: ["A) Bug‘doy", "B) dalasida", "C) fermer", "D) unuvchanligini"],
-        correct: 3,
-        explanation: "To‘g‘ri javob D ('unuvchanligini' — vositasiz to‘ldiruvchi)."
+        q: "«Bemorlarni davolash uchun kelganman» va «Bemorlarni davolaganim uchun hurmatga sazovor bo‘ldim» gaplaridagi «davolash uchun» va «davolaganim uchun» birikmalari qanday vazifani bajargan?",
+        options: ["A) Ikkalasida ham sabab holi", "B) Birinchisida maqsad holi, ikkinchisida sabab holi", "C) Birinchisida sabab holi, ikkinchisida maqsad holi", "D) Ikkalasida ham vositali to‘ldiruvchi"],
+        correct: 1,
+        explanation: "To‘g‘ri javob B: harakat nomi + 'uchun' — maqsad holi; sifatdosh + 'uchun' — sabab holi."
+      },
+      {
+        id: "id2",
+        q: "«Bug‘doy dalasida olib borilayotgan ishlar fermerga yoqmadi» gapida «dalasida» va «fermerga» bo‘laklari qaysi javobda to‘g‘ri izohlangan?",
+        options: [
+          "A) Ikkalasi ham vositali to‘ldiruvchi",
+          "B) dalasida — o‘rin holi, fermerga — vositali to‘ldiruvchi",
+          "C) dalasida — ega, fermerga — o‘rin holi",
+          "D) dalasida — aniqlovchi, fermerga — ega"
+        ],
+        correct: 1,
+        explanation: "To‘g‘ri javob B: 'dalasida' ('qayerda?') — o‘rin holi; 'fermerga' ('kimga yoqmadi?') — vositali to‘ldiruvchi."
       }
     ]
   }
@@ -806,8 +1186,31 @@ const DEFAULT_EXCEPTIONS = {
   ]
 };
 
-const STORAGE_TOPICS_KEY = "uzb_syntax_topics_v2";
-const STORAGE_EXC_KEY = "uzb_syntax_exceptions_v2";
+const STORAGE_TOPICS_KEY = "uzb_syntax_topics_v5";
+const STORAGE_EXC_KEY = "uzb_syntax_exceptions_v5";
+const STORAGE_ADMIN_PASS_KEY = "uzb_syntax_admin_pass_v3";
+const STORAGE_ALLOWED_USERS_KEY = "uzb_syntax_allowed_users_v2";
+const DEFAULT_ADMIN_PASS = "admin2026";
+
+let currentSession = null;
+let isTestProtectionActive = false;
+
+function getAdminPassword() {
+  return localStorage.getItem(STORAGE_ADMIN_PASS_KEY) || DEFAULT_ADMIN_PASS;
+}
+
+function getAllowedUsers() {
+  try {
+    const raw = localStorage.getItem(STORAGE_ALLOWED_USERS_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveAllowedUsers(list) {
+  localStorage.setItem(STORAGE_ALLOWED_USERS_KEY, JSON.stringify(list));
+}
 
 function getTopicsData() {
   try {
@@ -848,7 +1251,76 @@ function normalizeApostrophes(str) {
 }
 
 /* ============================================================================
-   2. NAVIGATSIYA, MAVZULAR JADVALI VA INTERAKTIV TEST TIZIMI
+   2. FAQAT TEST BO'LIMIDA SKRINSHOT VA NUSXA OLISHNI CHEKLASH TIZIMI
+   ============================================================================ */
+function setTestProtection(active) {
+  isTestProtectionActive = active;
+  if (active) {
+    document.body.classList.add("test-mode-active");
+  } else {
+    document.body.classList.remove("test-mode-active");
+    document.querySelectorAll(".test-protected-zone").forEach(el => el.classList.remove("blurred-shield"));
+  }
+}
+
+document.addEventListener("keydown", (e) => {
+  if (!isTestProtectionActive) return;
+  const key = e.key.toLowerCase();
+  if (
+    e.key === "PrintScreen" ||
+    (e.metaKey && e.shiftKey && (key === "s" || key === "3" || key === "4")) ||
+    (e.ctrlKey && e.shiftKey && (key === "s" || key === "i" || key === "c")) ||
+    (e.ctrlKey && (key === "p" || key === "s" || key === "c" || key === "u" || key === "a")) ||
+    e.key === "F12"
+  ) {
+    e.preventDefault();
+    document.querySelectorAll(".test-protected-zone").forEach(el => el.classList.add("blurred-shield"));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText("").catch(() => {});
+    }
+    alert("⚠️ Test bo‘limida skrinshot olish, nusxa ko‘chirish va chop etish taqiqlangan!");
+  }
+});
+
+document.addEventListener("keyup", (e) => {
+  if (!isTestProtectionActive) return;
+  if (e.key === "PrintScreen") {
+    document.querySelectorAll(".test-protected-zone").forEach(el => el.classList.add("blurred-shield"));
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText("").catch(() => {});
+    }
+    alert("⚠️ Test bo‘limida skrinshot olish taqiqlangan!");
+  }
+});
+
+document.addEventListener("contextmenu", (e) => {
+  if (isTestProtectionActive && e.target.closest(".test-protected-zone")) {
+    e.preventDefault();
+  }
+});
+
+document.addEventListener("copy", (e) => {
+  if (isTestProtectionActive && e.target.closest(".test-protected-zone")) {
+    e.preventDefault();
+  }
+});
+
+window.addEventListener("blur", () => {
+  if (isTestProtectionActive) {
+    document.querySelectorAll(".test-protected-zone").forEach(el => el.classList.add("blurred-shield"));
+  }
+});
+
+window.addEventListener("focus", () => {
+  if (isTestProtectionActive) {
+    setTimeout(() => {
+      document.querySelectorAll(".test-protected-zone").forEach(el => el.classList.remove("blurred-shield"));
+    }, 250);
+  }
+});
+
+/* ============================================================================
+   3. NAVIGATSIYA, MAVZULAR JADVALI VA INTERAKTIV TEST TIZIMI
    ============================================================================ */
 function switchTab(tabName) {
   document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
@@ -858,19 +1330,23 @@ function switchTab(tabName) {
   if (tabName === 'analyzer') {
     tabs[0].classList.add('active');
     document.getElementById('view-analyzer').classList.add('active');
+    setTestProtection(false);
   } else if (tabName === 'topics') {
     tabs[1].classList.add('active');
     document.getElementById('view-topics').classList.add('active');
     backToTopicsTable();
     renderTopicsTable();
+    setTestProtection(false);
   } else if (tabName === 'all-tests') {
     tabs[2].classList.add('active');
     document.getElementById('view-all-tests').classList.add('active');
     renderAllTests();
+    setTestProtection(true);
   } else if (tabName === 'admin') {
     tabs[3].classList.add('active');
     document.getElementById('view-admin').classList.add('active');
-    renderAdminPanel();
+    setTestProtection(false);
+    checkAdminView();
   }
 }
 
@@ -905,15 +1381,18 @@ function openTopicDetail(topicId) {
   document.getElementById('detailLessonBody').innerHTML = topic.theoryHtml;
 
   renderQuiz(topic.questions, 'topicQuizContainer', `topic_${topic.id}`);
+  setTestProtection(false);
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
 function backToTopicsTable() {
   document.getElementById('topic-detail-container').style.display = 'none';
   document.getElementById('topics-table-container').style.display = 'block';
+  setTestProtection(false);
 }
 
 function scrollToTopicTest() {
+  setTestProtection(true);
   document.getElementById('topicQuizSection').scrollIntoView({ behavior: 'smooth' });
 }
 
@@ -936,7 +1415,7 @@ function renderQuiz(questions, containerId, quizKey) {
     const topicLabel = item.topicTitle ? `<div style="font-size:0.78rem; color:var(--secondary); margin-bottom:4px;">Mavzu: ${item.topicTitle}</div>` : '';
     const optionsHtml = item.options.map((opt, oIdx) => `
       <label class="option-label" id="${quizKey}_lbl_${qIdx}_${oIdx}">
-        <input type="radio" name="${quizKey}_q_${qIdx}" value="${oIdx}" />
+        <input type="radio" name="${quizKey}_q_${qIdx}" value="${oIdx}" onfocus="setTestProtection(true)" />
         <span>${opt}</span>
       </label>
     `).join('');
@@ -945,7 +1424,7 @@ function renderQuiz(questions, containerId, quizKey) {
       <div class="question-card" id="${quizKey}_card_${qIdx}" onclick="toggleExplanation('${quizKey}', ${qIdx})">
         ${topicLabel}
         <div class="q-header">${qIdx + 1}-savol. ${item.q}</div>
-        <div class="options-list" onclick="event.stopPropagation()">
+        <div class="options-list" onclick="event.stopPropagation(); setTestProtection(true);">
           ${optionsHtml}
         </div>
         <div id="${quizKey}_hint_${qIdx}"></div>
@@ -1035,7 +1514,7 @@ function resetQuiz(quizKey) {
 }
 
 /* ============================================================================
-   3. TUZILISH TURLARI (SODDA, QO'SHMA, JUFT, TAKRORIY) VA SINTAKTIK TAHLILCHI
+   4. TUZILISH TURLARI (SODDA, QO'SHMA, JUFT, TAKRORIY) VA SINTAKTIK TAHLILCHI
    ============================================================================ */
 const SAMPLES = [
   "Bug'doy dalasida olib borilayotgan ishlar fermerga yoqmadi.",
@@ -1673,12 +2152,128 @@ function runAnalysis() {
 }
 
 /* ============================================================================
-   4. ADMIN PANEL FUNKSIYALARI
+   5. ADMIN PANEL — FAQAT SIZ VA RUXSAT BERGAN SHAXSLARINGIZ UCHUN KIRISH
    ============================================================================ */
+function checkAdminView() {
+  if (currentSession) {
+    document.getElementById("adminLockBox").style.display = "none";
+    document.getElementById("adminContentBox").style.display = "block";
+    document.getElementById("activeSessionRoleBadge").textContent =
+      currentSession.type === "superadmin"
+        ? "Bosh Admin (Siz)"
+        : `Ruxsat berilgan shaxs: ${currentSession.label}`;
+    document.getElementById("superAdminAccessSection").style.display =
+      currentSession.type === "superadmin" ? "block" : "none";
+    renderAdminPanel();
+  } else {
+    document.getElementById("adminLockBox").style.display = "block";
+    document.getElementById("adminContentBox").style.display = "none";
+    document.getElementById("adminDeniedBox").classList.remove("show");
+  }
+}
+
+function unlockAdminPanel() {
+  const secretInput = document.getElementById("adminLoginPass").value.trim();
+  const deniedBox = document.getElementById("adminDeniedBox");
+
+  if (secretInput === getAdminPassword()) {
+    currentSession = { type: "superadmin", label: "Bosh Admin" };
+    document.getElementById("adminLoginPass").value = "";
+    deniedBox.classList.remove("show");
+    checkAdminView();
+    return;
+  }
+
+  const allowedUsers = getAllowedUsers();
+  const matchedUser = allowedUsers.find(u => u.code === secretInput);
+  if (matchedUser) {
+    currentSession = { type: "delegate", label: matchedUser.name };
+    document.getElementById("adminLoginPass").value = "";
+    deniedBox.classList.remove("show");
+    checkAdminView();
+    return;
+  }
+
+  deniedBox.classList.add("show");
+}
+
+function lockAdminPanel() {
+  currentSession = null;
+  checkAdminView();
+}
+
+function grantUserAccess() {
+  if (!currentSession || currentSession.type !== "superadmin") return;
+  const name = document.getElementById("admAllowedName").value.trim();
+  const code = document.getElementById("admAllowedCode").value.trim();
+  const msgEl = document.getElementById("admAccessMsg");
+
+  if (!name || !code || code.length < 4) {
+    msgEl.style.color = "var(--danger)";
+    msgEl.textContent = "Shaxs ismi va kamida 4 belgili ruxsat kodini kiriting.";
+    return;
+  }
+
+  const list = getAllowedUsers();
+  if (list.some(u => u.code === code)) {
+    msgEl.style.color = "var(--danger)";
+    msgEl.textContent = "Bu kirish kodi allaqachon mavjud, boshqa kod kiriting.";
+    return;
+  }
+
+  list.push({ id: "u_" + Date.now(), name, code });
+  saveAllowedUsers(list);
+  document.getElementById("admAllowedName").value = "";
+  document.getElementById("admAllowedCode").value = "";
+  msgEl.style.color = "var(--success)";
+  msgEl.textContent = `✔ "${name}" ga kirish ruxsati berildi (kod: ${code}).`;
+  renderAllowedUsersList();
+}
+
+function revokeUserAccess(userId) {
+  if (!currentSession || currentSession.type !== "superadmin") return;
+  const list = getAllowedUsers().filter(u => u.id !== userId);
+  saveAllowedUsers(list);
+  renderAllowedUsersList();
+}
+
+function renderAllowedUsersList() {
+  const listEl = document.getElementById("admAllowedUsersList");
+  if (!listEl) return;
+  const list = getAllowedUsers();
+  if (!list.length) {
+    listEl.innerHTML = `<span class="chip">Hozircha faqat siz (Bosh Admin) kira olasiz.</span>`;
+    return;
+  }
+  listEl.innerHTML = list
+    .map(
+      u => `<span class="chip"><strong>${u.name}</strong> — kod: <code>${u.code}</code> <button class="mini-del-btn" onclick="revokeUserAccess('${u.id}')">✕ O‘chirish</button></span>`
+    )
+    .join("");
+}
+
+function changeAdminPassword() {
+  if (!currentSession || currentSession.type !== "superadmin") return;
+  const newPass = document.getElementById("admNewPass").value.trim();
+  const msgEl = document.getElementById("admPassMsg");
+  if (newPass.length < 4) {
+    msgEl.style.color = "var(--danger)";
+    msgEl.textContent = "Parol kamida 4 ta belgidan iborat bo‘lishi kerak.";
+    return;
+  }
+  localStorage.setItem(STORAGE_ADMIN_PASS_KEY, newPass);
+  document.getElementById("admNewPass").value = "";
+  msgEl.style.color = "var(--success)";
+  msgEl.textContent = "✔ Bosh Admin paroli yangilandi!";
+}
+
 function renderAdminPanel() {
+  if (!currentSession) return;
   const topics = getTopicsData();
   const sel = document.getElementById("admTopicSelect");
   sel.innerHTML = topics.map(t => `<option value="${t.id}">${t.title}</option>`).join("");
+
+  renderAllowedUsersList();
 
   const exc = getExceptionsData();
   const listEl = document.getElementById("admExcList");
@@ -1694,6 +2289,10 @@ function renderAdminPanel() {
 }
 
 function addNewQuestion() {
+  if (!currentSession) {
+    alert("Sizga kirishga ruxsat berilmadi, admin bilan bog‘laning.");
+    return;
+  }
   const topicId = document.getElementById("admTopicSelect").value;
   const qText = document.getElementById("admQuestionText").value.trim();
   const optA = document.getElementById("admOptA").value.trim();
@@ -1742,6 +2341,7 @@ function addNewQuestion() {
 }
 
 function addSyntaxException() {
+  if (!currentSession) return;
   const rawWord = normalizeApostrophes(document.getElementById("admExcWord").value.trim()).toLowerCase();
   const role = document.getElementById("admExcRole").value;
   const note = document.getElementById("admExcNote").value.trim();
@@ -1790,20 +2390,48 @@ function addSyntaxException() {
   msgEl.textContent = `✔ "${rawWord}" (${role}) istisnolar ro‘yxatiga qo‘shildi!`;
 }
 
-function exportAdminData() {
+function downloadProtectedTests() {
+  if (!currentSession || currentSession.type !== "superadmin") {
+    alert("❌ Sizga kirishga ruxsat berilmadi, admin bilan bog‘laning. Tel: 936679467, Telegram: @Otaboyeva_2227");
+    return;
+  }
+  const verifyPass = prompt("Testlarni yuklab olishni tasdiqlash uchun Bosh Admin parolini qayta kiriting:");
+  if (verifyPass !== getAdminPassword()) {
+    alert("❌ Parol noto‘g‘ri! Yuklab olish bekor qilindi.");
+    return;
+  }
+
   const payload = {
-    exceptions: getExceptionsData(),
-    customTopicsCount: getTopicsData().reduce((acc, t) => acc + t.questions.length, 0)
+    exportedAt: new Date().toISOString(),
+    topicsAndTests: getTopicsData().map(t => ({
+      id: t.id,
+      title: t.title,
+      questions: t.questions
+    })),
+    exceptions: getExceptionsData()
   };
+
+  const jsonStr = JSON.stringify(payload, null, 2);
+  const blob = new Blob([jsonStr], { type: "application/json;charset=utf-8" });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "sintaktik_tahlil_testlar_bazasi.json";
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
   document.getElementById("adminExportBox").innerHTML = `
     <div class="level-box">
-      <h4>📥 Saqlangan istisnolar va testlar JSON ko‘rinishida:</h4>
-      <textarea readonly style="min-height:140px; font-family:monospace; font-size:0.82rem;">${JSON.stringify(payload, null, 2)}</textarea>
+      <h4>✔ Testlar bazasi Bosh Admin ruxsati bilan yuklab olindi:</h4>
+      <textarea readonly style="min-height:130px; font-family:monospace; font-size:0.82rem;">${jsonStr}</textarea>
     </div>
   `;
 }
 
 function resetAdminStorage() {
+  if (!currentSession || currentSession.type !== "superadmin") return;
   localStorage.removeItem(STORAGE_TOPICS_KEY);
   localStorage.removeItem(STORAGE_EXC_KEY);
   renderTopicsTable();
@@ -1812,7 +2440,7 @@ function resetAdminStorage() {
 }
 
 /* ============================================================================
-   5. SAHIFA YUKLANGANDA ISHGA TUSHIRISH
+   6. SAHIFA YUKLANGANDA ISHGA TUSHIRISH
    ============================================================================ */
 window.addEventListener("DOMContentLoaded", () => {
   const statusEl = document.getElementById("bazaStatus");
@@ -1824,7 +2452,6 @@ window.addEventListener("DOMContentLoaded", () => {
   }
 
   renderTopicsTable();
-  renderAdminPanel();
   loadSample(0);
 });
 </script>
